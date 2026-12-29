@@ -259,9 +259,9 @@ internal sealed class MainForm : Form
             if (!_switching && _lessonList.SelectedIndex >= 0)
                 SwitchLesson(_lessonList.SelectedIndex, restore: false);
         };
-        _previous.Click += (_, _) => Move(-1);
-        _next.Click += (_, _) => Move(1);
-        _mark.Click += (_, _) => { MarkLearned(); Move(1); };
+        _previous.Click += (_, _) => MovePhrase(-1);
+        _next.Click += (_, _) => MovePhrase(1);
+        _mark.Click += (_, _) => { MarkLearned(); MovePhrase(1); };
         _practice.Click += (_, _) => { _quiz = !_quiz; _revealed = false; RenderPhrase(); if (_quiz && _answer.Enabled) _answer.Focus(); };
         _reveal.Click += (_, _) => { _revealed = true; RenderPhrase(); };
         _check.Click += (_, _) => CheckAnswer();
@@ -353,7 +353,7 @@ internal sealed class MainForm : Form
         SaveProgress();
     }
 
-    private void Move(int delta)
+    private void MovePhrase(int delta)
     {
         StopSpeech();
         var next = _index + delta;
