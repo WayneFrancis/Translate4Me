@@ -23,11 +23,15 @@ public sealed class CourseProgress
     public string? LastLessonId { get; set; }
     public string? LastPhraseId { get; set; }
     public Dictionary<string, Dictionary<string, ReviewEntry>> Reviews { get; set; } = new(StringComparer.Ordinal);
-    public ReviewEntry? FindReview(string lessonId, string phraseId) =>
-        Reviews.TryGetValue(lessonId, out var entries) && entries.TryGetValue(phraseId, out var entry) ? entry : null;
-    public ReviewEntry GetOrCreateReview(string lessonId, string phraseId)
+    public Dictionary<string, Dictionary<string, ReviewEntry>> VocabularyReviews { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, AssessmentHistory> Assessments { get; set; } = new(StringComparer.Ordinal);
+    public ReviewEntry? FindReview(string lessonId, string phraseId, bool vocabulary = false) =>
+        (vocabulary ? VocabularyReviews : Reviews).TryGetValue(lessonId, out var entries) &&
+        entries.TryGetValue(phraseId, out var entry) ? entry : null;
+    public ReviewEntry GetOrCreateReview(string lessonId, string phraseId, bool vocabulary = false)
     {
-        if (!Reviews.TryGetValue(lessonId, out var entries)) Reviews[lessonId] = entries = new(StringComparer.Ordinal);
+        var records = vocabulary ? VocabularyReviews : Reviews;
+        if (!records.TryGetValue(lessonId, out var entries)) records[lessonId] = entries = new(StringComparer.Ordinal);
         if (!entries.TryGetValue(phraseId, out var entry)) entries[phraseId] = entry = new();
         return entry;
     }
@@ -51,14 +55,19 @@ public sealed class ProgressStore(string path)
             ?? throw new InvalidDataException("Progress file is empty.");
         if (progress.Courses is null || progress.SpeechPreferences is null ||
             progress.Courses.Values.Any(c => c is null || c.Completed is null || c.Reviews is null ||
-                c.Completed.Values.Any(v => v is null) || c.Reviews.Values.Any(entries => entries is null ||
-                    entries.Values.Any(e => e is null || e.Streak < 0 || e.Attempts < 0 ||
-                        e.Correct < 0 || e.Correct > e.Attempts || e.Streak > 6))) ||
+                c.VocabularyReviews is null || c.Assessments is null ||
+                c.Completed.Values.Any(v => v is null) || InvalidReviews(c.Reviews) || InvalidReviews(c.VocabularyReviews) ||
+                c.Assessments.Values.Any(h => h is null || !h.IsValid())) ||
             progress.SpeechPreferences.Values.Any(p => p is null))
             throw new InvalidDataException("Invalid progress data.");
         foreach (var preference in progress.SpeechPreferences.Values) preference.Validate();
         return progress;
     }
+
+    private static bool InvalidReviews(Dictionary<string, Dictionary<string, ReviewEntry>> records) =>
+        records.Values.Any(entries => entries is null ||
+            entries.Values.Any(e => e is null || e.Streak < 0 || e.Attempts < 0 ||
+                e.Correct < 0 || e.Correct > e.Attempts || e.Streak > 6));
 
     public void Save(LearningProgress progress)
     {

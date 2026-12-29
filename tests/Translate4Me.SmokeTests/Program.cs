@@ -7,6 +7,8 @@ foreach (var course in courses)
 {
     Require(course.Lessons.Count >= 6, $"{course.Id}: course too short");
     Require(course.Lessons.All(l => l.Phrases.Count >= 8), $"{course.Id}: lesson too short");
+    Require(course.Lessons.All(l => l.Grammar is { Count: >= 2 } && l.Vocabulary is { Count: >= 6 }),
+        $"{course.Id}: grammar or vocabulary missing");
     foreach (var phrase in course.Lessons.SelectMany(l => l.Phrases))
         Require(AnswerChecker.IsCorrect(phrase.Text, phrase), $"Exact match failed for {phrase.Id}");
 }
@@ -52,6 +54,24 @@ try
     Require(!legacy.IsComplete(firstLesson.Id, nextPhrase.Id), "A missed phrase was marked learned");
     Require(ReviewScheduler.Due(french, legacy, now.AddMinutes(10)).Any(i => i.Phrase.Id == nextPhrase.Id),
         "Unlearned missed phrase was excluded from review");
+    var vocab = firstLesson.Vocabulary![0];
+    Require(ReviewScheduler.Eligible(french, legacy, vocabulary: true).Count == 0, "Unstudied vocabulary was due");
+    ReviewScheduler.Record(legacy, firstLesson.Id, vocab.Id, false, now, vocabulary: true);
+    Require(legacy.FindReview(firstLesson.Id, vocab.Id, true)?.DueUtc == now.AddMinutes(10), "Vocabulary retry not scheduled");
+    Require(legacy.FindReview(firstLesson.Id, vocab.Id) is null, "Vocabulary entered phrase progress");
+    Require(ReviewScheduler.Due(french, legacy, now.AddMinutes(10), true).Single().IsVocabulary, "Vocabulary due queue incorrect");
+    var plan = LessonAssessment.Build(firstLesson, new Random(17));
+    Require(plan.Count == firstLesson.Phrases.Count && plan.Select(q => q.Item.Phrase.Id).Distinct().Count() == plan.Count,
+        "Assessment omitted or repeated phrases");
+    Require(plan.Select(q => q.Kind).Distinct().Count() == 4, "Assessment did not mix all four modes");
+    var attemptsBefore = review.Attempts;
+    var result = LessonAssessment.Record(legacy, firstLesson.Id, 6, 8, now);
+    Require(!result.Passed, "75% assessment incorrectly passed");
+    LessonAssessment.Record(legacy, firstLesson.Id, 7, 8, now.AddMinutes(1));
+    LessonAssessment.Record(legacy, firstLesson.Id, 5, 8, now.AddMinutes(2));
+    Require(result.Passed && result.BestCorrect == 7 && result.LastCorrect == 5 && result.Attempts == 3, "Assessment history incorrect");
+    Require(review.Attempts == attemptsBefore, "Assessment modified review schedule");
+
     migrated.SpeechPreferences["fr-FR"] = new SpeechPreference { Mode = VoiceMode.Random, NormalRate = 1, SlowRate = -5 };
     store.Save(migrated);
     var migratedAgain = store.Load();
@@ -60,6 +80,9 @@ try
     Require(migratedAgain.ForSpeech("zh-CN").Mode == VoiceMode.Automatic, "Voice preference leaked between languages");
     Require(migratedAgain.ForCourse(french.Id).FindReview(firstLesson.Id, firstPhrase.Id)?.Attempts == 4,
         "Review history did not persist");
+    Require(migratedAgain.ForCourse(french.Id).FindReview(firstLesson.Id, vocab.Id, true) is { Attempts: 1 }, "Vocabulary history lost");
+    Require(migratedAgain.ForCourse(french.Id).Assessments[firstLesson.Id] is { Passed: true, BestCorrect: 7, Attempts: 3 },
+        "Assessment history lost");
     File.Delete(path);
     var progress = store.Load();
     progress.LastCourseId = french.Id;
@@ -79,7 +102,7 @@ try
     Require(!store.Load().ForCourse("different-course").IsComplete(firstLesson.Id, firstPhrase.Id), "Progress leaked between courses");
 }
 finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
-foreach (var kind in Enum.GetValues<PracticeKind>())
+foreach (var kind in new[] { PracticeKind.Listening, PracticeKind.Reading, PracticeKind.MeaningToPhrase })
 {
     var q = PracticeQuestions.Create(french, new ReviewItem(firstLesson, firstPhrase, DateTimeOffset.MinValue), kind, new Random(23));
     Require(q.Choices.Length == 4 && q.Choices.Distinct().Count() == 4, "Practice options not unique");
@@ -89,6 +112,19 @@ foreach (var kind in Enum.GetValues<PracticeKind>())
     if (kind == PracticeKind.Listening)
         Require(!q.Prompt.Contains(firstPhrase.Text) && !q.Prompt.Contains(firstPhrase.Meaning), "Listening prompt leaked answer");
 }
+var english = PracticeQuestions.Create(french, new ReviewItem(firstLesson, firstPhrase, DateTimeOffset.MinValue), PracticeKind.WriteEnglish);
+Require(english.IsWritten && english.Choices.Length == 0 && english.Prompt == firstPhrase.Text, "English writing question exposed choices");
+Require(english.IsCorrect("good morning") && english.IsCorrect("hello") && english.IsCorrect("good day") &&
+    !english.IsCorrect("good night"), "English alternatives were not checked accurately");
+var target = PracticeQuestions.Create(french, new ReviewItem(firstLesson, firstPhrase, DateTimeOffset.MinValue), PracticeKind.WriteTarget);
+Require(target.IsWritten && target.IsCorrect("bonjour!") && !target.IsCorrect("good morning"), "Target writing accepted wrong answer");
+var chinese = courses.Single(c => c.TargetLanguage == "zh-CN");
+Require(AnswerChecker.IsCorrect("你好", chinese.Lessons[0].Phrases[0]), "Chinese writing check failed");
+Require(!AnswerChecker.IsCorrect("ni hao", chinese.Lessons[0].Phrases[0]), "Chinese character exercise accepted pinyin");
+var flash = PracticeQuestions.Create(french, new ReviewItem(firstLesson, firstLesson.Vocabulary![0], DateTimeOffset.MinValue, true), PracticeKind.FlashcardToEnglish);
+Require(flash.IsFlashcard && flash.Choices.Length == 0 && flash.Prompt == firstLesson.Vocabulary[0].Text && !flash.IsCorrect(-1),
+    "Flashcard leaked its answer or accepted an invalid index");
+
 var voices = new VoiceDescriptor[]
 {
     new("French Female", "fr-FR", SpeakerGender.Female),
@@ -110,7 +146,7 @@ try
     throw new Exception("Missing preferred voice silently substituted another voice");
 }
 catch (InvalidOperationException) { }
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, Phase 1 migration, spaced review, practice questions, voice selection and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection and progress persistence.");
 
 static void Require(bool condition, string message)
 {

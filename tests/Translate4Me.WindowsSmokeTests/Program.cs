@@ -80,6 +80,78 @@ internal static class Program
                 Find<Button>(form, "PracticeReveal").PerformClick();
                 Application.DoEvents();
                 Require(Find<Label>(form, "PracticeFeedback").Text.StartsWith("Answer revealed"), "Reveal was not recorded.");
+                var mandarin = (Course)courses.SelectedItem!;
+                var greeting = mandarin.Lessons[0];
+                // Written questions in both directions, with correct answers supplied from the course.
+                var written = Find<TextBox>(form, "WrittenAnswer");
+                Find<ComboBox>(form, "PracticeKind").SelectedIndex = 3;
+                Find<Button>(form, "StartPractice").PerformClick();
+                Application.DoEvents();
+                Require(written.Visible && !choices.Visible, "Written English exercise presented choices.");
+                var englishQuestion = greeting.Phrases.Single(p => p.Text == prompt.Text);
+                written.Text = englishQuestion.Meaning;
+                Find<Button>(form, "PracticeSubmit").PerformClick();
+                Application.DoEvents();
+                Require(Find<Label>(form, "PracticeFeedback").Text.StartsWith("Correct"), "Written English answer not recognised.");
+                Find<ComboBox>(form, "PracticeKind").SelectedIndex = 4;
+                Find<Button>(form, "StartPractice").PerformClick();
+                Application.DoEvents();
+                var targetQuestion = greeting.Phrases.Single(p => p.Meaning == prompt.Text);
+                written.Text = targetQuestion.Text;
+                Find<Button>(form, "PracticeSubmit").PerformClick();
+                Application.DoEvents();
+                Require(Find<Label>(form, "PracticeFeedback").Text.StartsWith("Correct"), "Written Chinese answer not recognised.");
+
+                // Grammar and vocabulary guide launches a vocabulary flashcard session.
+                tabs.SelectedIndex = 4;
+                Application.DoEvents();
+                Require(tabs.SelectedTab?.Text == "Lesson guide" && Find<RichTextBox>(form, "GrammarText").Text.Contains("Tones"),
+                    "Current lesson grammar was not shown.");
+                Require(Find<ListBox>(form, "VocabularyList").Items.Count == 6, "Lesson guide vocabulary missing.");
+                Find<Button>(form, "GuideFlashcards").PerformClick();
+                Application.DoEvents();
+                var word = greeting.Vocabulary!.Single(v => v.Text == prompt.Text);
+                Require(!written.Visible && !choices.Visible, "Flashcard exposed answers.");
+                Find<Button>(form, "PracticeReveal").PerformClick();
+                Application.DoEvents();
+                Require(prompt.Text.Contains(word.Meaning) && Find<Button>(form, "FlashcardKnew").Enabled,
+                    "Flashcard could not be revealed and rated.");
+                var store = new ProgressStore(Path.Combine(dataDirectory, "progress.json"));
+                Require(store.Load().ForCourse(mandarin.Id).FindReview(greeting.Id, word.Id, true) is null,
+                    "Turning a card over prematurely scheduled it.");
+                Find<Button>(form, "FlashcardKnew").PerformClick();
+                Application.DoEvents();
+                Require(store.Load().ForCourse(mandarin.Id).FindReview(greeting.Id, word.Id, true) is { Correct: 1 },
+                    "Self-rating vocabulary did not persist separately.");
+
+                // Full mixed written assessment: no reveal, no writes to phrase review schedule.
+                var reviewAttemptsBefore = store.Load().ForCourse(mandarin.Id).Reviews.Values.SelectMany(v => v.Values).Sum(v => v.Attempts);
+                tabs.SelectedIndex = 4;
+                Application.DoEvents();
+                Find<Button>(form, "GuideAssessment").PerformClick();
+                Application.DoEvents();
+                Require(!Find<Button>(form, "PracticeReveal").Enabled, "Assessment allowed reveal.");
+                for (int i = 0; i < greeting.Phrases.Count; i++)
+                {
+                    var item = greeting.Phrases.Single(p => p.Text == prompt.Text || p.Meaning == prompt.Text);
+                    var expected = item.Text == prompt.Text ? item.Meaning : item.Text;
+                    if (written.Visible) written.Text = expected;
+                    else
+                    {
+                        choices.SelectedIndex = choices.Items.IndexOf(expected);
+                        Require(choices.SelectedIndex >= 0, "Assessment expected answer missing.");
+                    }
+                    Find<Button>(form, "PracticeSubmit").PerformClick();
+                    Application.DoEvents();
+                    Require(Find<Label>(form, "PracticeFeedback").Text.StartsWith("Correct"), "Assessment answer not scored.");
+                    Find<Button>(form, "PracticeNext").PerformClick();
+                    Application.DoEvents();
+                }
+                Require(prompt.Text == "Assessment passed!", "Assessment did not finish as passed.");
+                var assessed = store.Load().ForCourse(mandarin.Id);
+                Require(assessed.Assessments[greeting.Id] is { Passed: true, LastCorrect: 8, Attempts: 1 }, "Assessment result not saved.");
+                Require(assessed.Reviews.Values.SelectMany(v => v.Values).Sum(v => v.Attempts) == reviewAttemptsBefore,
+                    "Assessment modified the review schedule.");
                 // Open voice settings and change preferences without invoking a physical audio device.
                 tabs.SelectedIndex = 3;
                 Application.DoEvents();
@@ -109,10 +181,13 @@ internal static class Program
                 Application.DoEvents();
                 Require(Find<ComboBox>(restored, "VoiceMode").SelectedIndex == 4 &&
                     Find<NumericUpDown>(restored, "SlowRate").Value == -5, "Voice preferences did not restore.");
+                var saved = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
+                Require(saved.Assessments["greetings"].Passed && saved.VocabularyReviews["greetings"].Count == 1,
+                    "Assessment or vocabulary progress did not restore.");
                 restored.Close();
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, listening and reading practice, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)

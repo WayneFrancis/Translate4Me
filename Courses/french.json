@@ -16,49 +16,154 @@
           "id": "p01",
           "text": "Bonjour",
           "meaning": "Hello / good morning",
-          "note": "The final r is usually pronounced in French; bon has a nasal vowel."
+          "note": "The final r is usually pronounced in French; bon has a nasal vowel.",
+          "acceptedMeanings": [
+            "Good morning",
+            "Good day"
+          ]
         },
         {
           "id": "p02",
           "text": "Salut",
           "meaning": "Hi / bye (informal)",
-          "note": "The final t is silent. Use this with friends."
+          "note": "The final t is silent. Use this with friends.",
+          "acceptedMeanings": [
+            "Hello",
+            "Hi there",
+            "Bye"
+          ]
         },
         {
           "id": "p03",
           "text": "Bonsoir",
           "meaning": "Good evening",
-          "note": "Use bonsoir later in the day; compare the sound of soir with jour."
+          "note": "Use bonsoir later in the day; compare the sound of soir with jour.",
+          "acceptedMeanings": [
+            "Good evening"
+          ]
         },
         {
           "id": "p04",
           "text": "Au revoir",
           "meaning": "Goodbye",
-          "note": "Listen for the two French r sounds."
+          "note": "Listen for the two French r sounds.",
+          "acceptedMeanings": [
+            "Bye",
+            "See you"
+          ]
         },
         {
           "id": "p05",
           "text": "Merci beaucoup",
           "meaning": "Thank you very much",
-          "note": "The final p in beaucoup is silent."
+          "note": "The final p in beaucoup is silent.",
+          "acceptedMeanings": [
+            "Thanks very much",
+            "Many thanks",
+            "Thanks a lot"
+          ]
         },
         {
           "id": "p06",
           "text": "S'il vous plaît",
           "meaning": "Please (polite)",
-          "note": "Use with strangers or in shops. The final t is silent."
+          "note": "Use with strangers or in shops. The final t is silent.",
+          "acceptedMeanings": [
+            "Please"
+          ]
         },
         {
           "id": "p07",
           "text": "Excusez-moi",
           "meaning": "Excuse me (polite)",
-          "note": "The ending -ez sounds like é; moi sounds roughly like mwa."
+          "note": "The ending -ez sounds like é; moi sounds roughly like mwa.",
+          "acceptedMeanings": [
+            "Pardon me"
+          ]
         },
         {
           "id": "p08",
           "text": "Comment allez-vous ?",
           "meaning": "How are you? (polite)",
-          "note": "Listen for the liaison between comment and allez."
+          "note": "Listen for the liaison between comment and allez.",
+          "acceptedMeanings": [
+            "How are you doing",
+            "How are you"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Formal and informal address",
+          "explanation": "Use vous for someone you do not know well, in service situations, or for a group. Use tu with a friend, child or someone who agrees to informal address. Salut is informal; bonjour works in both registers.",
+          "examples": [
+            {
+              "text": "Comment allez-vous ?",
+              "meaning": "How are you? (polite)"
+            },
+            {
+              "text": "Comment vas-tu ?",
+              "meaning": "How are you? (familiar)"
+            }
+          ]
+        },
+        {
+          "title": "Polite expressions as fixed phrases",
+          "explanation": "Learn s'il vous plaît as a single expression. S'il te plaît addresses one person informally. In excusez-moi, -ez marks the vous command; moi refers to yourself.",
+          "examples": [
+            {
+              "text": "S'il vous plaît.",
+              "meaning": "Please. (polite)"
+            },
+            {
+              "text": "Excuse-moi.",
+              "meaning": "Excuse me. (familiar)"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "bonjour",
+          "meaning": "hello / good morning",
+          "note": "Use as a daytime greeting."
+        },
+        {
+          "id": "v02",
+          "text": "salut",
+          "meaning": "hi / bye",
+          "note": "Informal."
+        },
+        {
+          "id": "v03",
+          "text": "bonsoir",
+          "meaning": "good evening",
+          "note": "Greeting in the evening."
+        },
+        {
+          "id": "v04",
+          "text": "merci",
+          "meaning": "thank you",
+          "note": "Often followed by beaucoup.",
+          "acceptedMeanings": [
+            "thanks"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "beaucoup",
+          "meaning": "a lot / very much",
+          "note": "Final p is silent."
+        },
+        {
+          "id": "v06",
+          "text": "vous",
+          "meaning": "you (polite or plural)",
+          "note": "Compare with tu.",
+          "acceptedMeanings": [
+            "you"
+          ]
         }
       ]
     },
@@ -72,13 +177,20 @@
           "id": "p01",
           "text": "Je m'appelle Alex.",
           "meaning": "My name is Alex.",
-          "note": "Je has a soft zh-like consonant; appelle has a clear open vowel."
+          "note": "Je has a soft zh-like consonant; appelle has a clear open vowel.",
+          "acceptedMeanings": [
+            "I'm Alex",
+            "I am Alex"
+          ]
         },
         {
           "id": "p02",
           "text": "Comment vous appelez-vous ?",
           "meaning": "What is your name? (polite)",
-          "note": "Listen to the connected sounds in vous appelez."
+          "note": "Listen to the connected sounds in vous appelez.",
+          "acceptedMeanings": [
+            "What's your name"
+          ]
         },
         {
           "id": "p03",
@@ -87,37 +199,130 @@
           "note": "A feminine speaker writes enchantée; the pronunciation is the same.",
           "acceptedAnswers": [
             "Enchantée."
+          ],
+          "acceptedMeanings": [
+            "Pleased to meet you"
           ]
         },
         {
           "id": "p04",
           "text": "Je suis américain.",
           "meaning": "I am American. (masculine speaker)",
-          "note": "A feminine speaker says américaine; the ending sounds different."
+          "note": "A feminine speaker says américaine; the ending sounds different.",
+          "acceptedMeanings": [
+            "I'm American"
+          ]
         },
         {
           "id": "p05",
           "text": "Je suis américaine.",
           "meaning": "I am American. (feminine speaker)",
-          "note": "Notice the final consonant in américaine."
+          "note": "Notice the final consonant in américaine.",
+          "acceptedMeanings": [
+            "I'm American"
+          ]
         },
         {
           "id": "p06",
           "text": "J'habite en Australie.",
           "meaning": "I live in Australia.",
-          "note": "Je becomes j' before a vowel or silent h."
+          "note": "Je becomes j' before a vowel or silent h.",
+          "acceptedMeanings": [
+            "I live in Australia"
+          ]
         },
         {
           "id": "p07",
           "text": "Je parle un peu français.",
           "meaning": "I speak a little French.",
-          "note": "The c with a cedilla sounds like s; final s is silent."
+          "note": "The c with a cedilla sounds like s; final s is silent.",
+          "acceptedMeanings": [
+            "I speak a bit of French"
+          ]
         },
         {
           "id": "p08",
           "text": "Et vous ?",
           "meaning": "And you? (polite)",
-          "note": "Et ends in a vowel sound; do not pronounce the t."
+          "note": "Et ends in a vowel sound; do not pronounce the t.",
+          "acceptedMeanings": [
+            "How about you",
+            "What about you"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Je suis and je m'appelle",
+          "explanation": "Être (to be) is irregular: je suis, tu es, vous êtes. S'appeler is reflexive: je m'appelle, tu t'appelles, vous vous appelez. The apostrophe in m'appelle marks contraction before a vowel.",
+          "examples": [
+            {
+              "text": "Je suis français.",
+              "meaning": "I am French. (masculine)"
+            },
+            {
+              "text": "Je m'appelle Alex.",
+              "meaning": "My name is Alex."
+            }
+          ]
+        },
+        {
+          "title": "Agreement and place of residence",
+          "explanation": "Many adjectives change with gender: américain/américaine. Nationality adjectives are lower-case. To say where you live, use habiter: J'habite en Australie; with cities, use à.",
+          "examples": [
+            {
+              "text": "Je suis américaine.",
+              "meaning": "I am American. (feminine)"
+            },
+            {
+              "text": "J'habite à Paris.",
+              "meaning": "I live in Paris."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "je",
+          "meaning": "I",
+          "note": "Before a vowel or silent h, je often becomes j'."
+        },
+        {
+          "id": "v02",
+          "text": "être",
+          "meaning": "to be",
+          "note": "Irregular verb: je suis."
+        },
+        {
+          "id": "v03",
+          "text": "un nom",
+          "meaning": "a name",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "name"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "habiter",
+          "meaning": "to live / reside",
+          "note": "J'habite en Australie."
+        },
+        {
+          "id": "v05",
+          "text": "parler",
+          "meaning": "to speak",
+          "note": "Je parle français."
+        },
+        {
+          "id": "v06",
+          "text": "un peu",
+          "meaning": "a little",
+          "note": "Use for a small amount.",
+          "acceptedMeanings": [
+            "a bit"
+          ]
         }
       ]
     },
@@ -131,37 +336,58 @@
           "id": "p01",
           "text": "Un, deux, trois.",
           "meaning": "One, two, three.",
-          "note": "Un is nasal; the final x of deux and s of trois are silent."
+          "note": "Un is nasal; the final x of deux and s of trois are silent.",
+          "acceptedMeanings": [
+            "1 2 3"
+          ]
         },
         {
           "id": "p02",
           "text": "Quatre, cinq, six.",
           "meaning": "Four, five, six.",
-          "note": "Six by itself ends in an s sound."
+          "note": "Six by itself ends in an s sound.",
+          "acceptedMeanings": [
+            "4 5 6"
+          ]
         },
         {
           "id": "p03",
           "text": "Sept, huit, neuf, dix.",
           "meaning": "Seven, eight, nine, ten.",
-          "note": "Listen to each final consonant; huit and dix can change in connected speech."
+          "note": "Listen to each final consonant; huit and dix can change in connected speech.",
+          "acceptedMeanings": [
+            "7 8 9 10"
+          ]
         },
         {
           "id": "p04",
           "text": "Combien ?",
           "meaning": "How much? / How many?",
-          "note": "The final vowel is nasal."
+          "note": "The final vowel is nasal.",
+          "acceptedMeanings": [
+            "How much",
+            "How many"
+          ]
         },
         {
           "id": "p05",
           "text": "Quelle heure est-il ?",
           "meaning": "What time is it?",
-          "note": "The h of heure is silent."
+          "note": "The h of heure is silent.",
+          "acceptedMeanings": [
+            "What's the time"
+          ]
         },
         {
           "id": "p06",
           "text": "Il est trois heures.",
           "meaning": "It is three o'clock.",
-          "note": "A liaison links trois and heures."
+          "note": "A liaison links trois and heures.",
+          "acceptedMeanings": [
+            "It's three o’clock",
+            "It is 3 o'clock",
+            "It's 3 o'clock"
+          ]
         },
         {
           "id": "p07",
@@ -173,7 +399,82 @@
           "id": "p08",
           "text": "À demain !",
           "meaning": "See you tomorrow!",
-          "note": "Demain ends with a nasal vowel."
+          "note": "Demain ends with a nasal vowel.",
+          "acceptedMeanings": [
+            "See you tomorrow"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Asking for a quantity",
+          "explanation": "Combien ? can mean how many or how much. Before a noun, use combien de: combien de cafés ? For price, combien ça coûte ?",
+          "examples": [
+            {
+              "text": "Combien de chaises ?",
+              "meaning": "How many chairs?"
+            },
+            {
+              "text": "Combien ça coûte ?",
+              "meaning": "How much does it cost?"
+            }
+          ]
+        },
+        {
+          "title": "Telling the time",
+          "explanation": "Use il est + number + heure(s). One o'clock is il est une heure; after two or more, use heures. Demain and aujourd'hui tell when something happens.",
+          "examples": [
+            {
+              "text": "Il est une heure.",
+              "meaning": "It is one o'clock."
+            },
+            {
+              "text": "Il est trois heures.",
+              "meaning": "It is three o'clock."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "un",
+          "meaning": "one",
+          "note": "Une before a feminine noun."
+        },
+        {
+          "id": "v02",
+          "text": "deux",
+          "meaning": "two",
+          "note": "Final x normally silent."
+        },
+        {
+          "id": "v03",
+          "text": "trois",
+          "meaning": "three",
+          "note": "Final s normally silent."
+        },
+        {
+          "id": "v04",
+          "text": "combien",
+          "meaning": "how much / how many",
+          "note": "A question word."
+        },
+        {
+          "id": "v05",
+          "text": "une heure",
+          "meaning": "an hour",
+          "note": "Feminine noun; also used for time.",
+          "acceptedMeanings": [
+            "hour",
+            "one hour"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "demain",
+          "meaning": "tomorrow",
+          "note": "Compare aujourd'hui, today."
         }
       ]
     },
@@ -187,49 +488,168 @@
           "id": "p01",
           "text": "Un café, s'il vous plaît.",
           "meaning": "A coffee, please.",
-          "note": "The final vowel in café is é."
+          "note": "The final vowel in café is é.",
+          "acceptedMeanings": [
+            "Coffee please",
+            "A coffee please"
+          ]
         },
         {
           "id": "p02",
           "text": "Je voudrais un thé.",
           "meaning": "I would like a tea.",
-          "note": "The final s of voudrais is normally silent."
+          "note": "The final s of voudrais is normally silent.",
+          "acceptedMeanings": [
+            "I'd like a tea",
+            "I would like some tea"
+          ]
         },
         {
           "id": "p03",
           "text": "Une tasse de thé.",
           "meaning": "A cup of tea.",
-          "note": "Une has a rounded French u sound."
+          "note": "Une has a rounded French u sound.",
+          "acceptedMeanings": [
+            "A cup of tea"
+          ]
         },
         {
           "id": "p04",
           "text": "De l'eau, s'il vous plaît.",
           "meaning": "Some water, please.",
-          "note": "Eau has an o sound."
+          "note": "Eau has an o sound.",
+          "acceptedMeanings": [
+            "Water please",
+            "Some water please"
+          ]
         },
         {
           "id": "p05",
           "text": "Vous avez du lait ?",
           "meaning": "Do you have milk?",
-          "note": "Du is used here for an unspecified quantity of a masculine noun."
+          "note": "Du is used here for an unspecified quantity of a masculine noun.",
+          "acceptedMeanings": [
+            "Have you got milk",
+            "Do you have any milk"
+          ]
         },
         {
           "id": "p06",
           "text": "C'est délicieux.",
           "meaning": "It's delicious.",
-          "note": "The final x is silent."
+          "note": "The final x is silent.",
+          "acceptedMeanings": [
+            "It is delicious"
+          ]
         },
         {
           "id": "p07",
           "text": "Combien ça coûte ?",
           "meaning": "How much does it cost?",
-          "note": "Ça is a common informal subject meaning this/that."
+          "note": "Ça is a common informal subject meaning this/that.",
+          "acceptedMeanings": [
+            "How much is it",
+            "What does it cost"
+          ]
         },
         {
           "id": "p08",
           "text": "L'addition, s'il vous plaît.",
           "meaning": "The bill, please.",
-          "note": "The article la becomes l' before a vowel."
+          "note": "The article la becomes l' before a vowel.",
+          "acceptedMeanings": [
+            "Check please",
+            "The check please",
+            "Bill please"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Articles and quantities",
+          "explanation": "French nouns have grammatical gender: un café (masculine), une tasse (feminine). Use du, de la or de l' when referring to an unspecified quantity, for example du lait or de l'eau.",
+          "examples": [
+            {
+              "text": "Une tasse de thé.",
+              "meaning": "A cup of tea."
+            },
+            {
+              "text": "De l'eau, s'il vous plaît.",
+              "meaning": "Some water, please."
+            }
+          ]
+        },
+        {
+          "title": "Polite requests",
+          "explanation": "Je voudrais (I would like) is the polite conditional of vouloir. You can also name the item plus s'il vous plaît. Est-ce que vous avez…? forms a polite question.",
+          "examples": [
+            {
+              "text": "Je voudrais un thé.",
+              "meaning": "I would like a tea."
+            },
+            {
+              "text": "Vous avez du lait ?",
+              "meaning": "Do you have milk?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "un café",
+          "meaning": "a coffee",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "coffee",
+            "a cup of coffee"
+          ]
+        },
+        {
+          "id": "v02",
+          "text": "un thé",
+          "meaning": "a tea",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "tea",
+            "a cup of tea"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "une tasse",
+          "meaning": "a cup",
+          "note": "Feminine noun.",
+          "acceptedMeanings": [
+            "cup"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "l'eau",
+          "meaning": "water",
+          "note": "Feminine; the article contracts to l'."
+        },
+        {
+          "id": "v05",
+          "text": "le lait",
+          "meaning": "milk",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "milk",
+            "the milk"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "l'addition",
+          "meaning": "the bill",
+          "note": "Feminine; l' contracts before a vowel.",
+          "acceptedMeanings": [
+            "bill",
+            "check",
+            "the check"
+          ]
         }
       ]
     },
@@ -243,37 +663,63 @@
           "id": "p01",
           "text": "Où sont les toilettes ?",
           "meaning": "Where are the toilets?",
-          "note": "Où is pronounced like oo; the accent distinguishes it from ou (or)."
+          "note": "Où is pronounced like oo; the accent distinguishes it from ou (or).",
+          "acceptedMeanings": [
+            "Where is the restroom",
+            "Where are the restrooms",
+            "Where is the toilet",
+            "Where is the bathroom"
+          ]
         },
         {
           "id": "p02",
           "text": "Où est la gare ?",
           "meaning": "Where is the railway station?",
-          "note": "La gare is feminine."
+          "note": "La gare is feminine.",
+          "acceptedMeanings": [
+            "Where is the train station",
+            "Where's the train station"
+          ]
         },
         {
           "id": "p03",
           "text": "À gauche.",
           "meaning": "To the left.",
-          "note": "Gauche begins with a hard g."
+          "note": "Gauche begins with a hard g.",
+          "acceptedMeanings": [
+            "Left",
+            "On the left"
+          ]
         },
         {
           "id": "p04",
           "text": "À droite.",
           "meaning": "To the right.",
-          "note": "Droite has the oi sound, roughly wa."
+          "note": "Droite has the oi sound, roughly wa.",
+          "acceptedMeanings": [
+            "Right",
+            "On the right"
+          ]
         },
         {
           "id": "p05",
           "text": "Tout droit.",
           "meaning": "Straight ahead.",
-          "note": "The final t of droit is silent."
+          "note": "The final t of droit is silent.",
+          "acceptedMeanings": [
+            "Go straight ahead",
+            "Straight on"
+          ]
         },
         {
           "id": "p06",
           "text": "C'est près d'ici.",
           "meaning": "It's near here.",
-          "note": "D'ici is de + ici."
+          "note": "D'ici is de + ici.",
+          "acceptedMeanings": [
+            "It's close by",
+            "It is near here"
+          ]
         },
         {
           "id": "p07",
@@ -282,13 +728,112 @@
           "note": "Feminine spelling: perdue; pronunciation is the same.",
           "acceptedAnswers": [
             "Je suis perdue."
+          ],
+          "acceptedMeanings": [
+            "I'm lost"
           ]
         },
         {
           "id": "p08",
           "text": "Pouvez-vous m'aider ?",
           "meaning": "Can you help me? (polite)",
-          "note": "The -er of aider sounds like é."
+          "note": "The -er of aider sounds like é.",
+          "acceptedMeanings": [
+            "Could you help me",
+            "Can you help me"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Où + être",
+          "explanation": "Où means where, not ou (or). Use est with singular subjects and sont with plural subjects. The article indicates gender and number: la gare, les toilettes.",
+          "examples": [
+            {
+              "text": "Où est la gare ?",
+              "meaning": "Where is the railway station?"
+            },
+            {
+              "text": "Où sont les toilettes ?",
+              "meaning": "Where are the toilets?"
+            }
+          ]
+        },
+        {
+          "title": "Location and respectful questions",
+          "explanation": "À gauche / à droite mean to the left/right; tout droit means straight ahead. Près de means near: près d'ici is near here. Pouvez-vous is an inverted, polite question with pouvoir.",
+          "examples": [
+            {
+              "text": "C'est près d'ici.",
+              "meaning": "It's near here."
+            },
+            {
+              "text": "Pouvez-vous m'aider ?",
+              "meaning": "Can you help me?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "où",
+          "meaning": "where",
+          "note": "Keep the accent grave; ou means or."
+        },
+        {
+          "id": "v02",
+          "text": "la gare",
+          "meaning": "the railway station",
+          "note": "Feminine noun.",
+          "acceptedMeanings": [
+            "train station",
+            "railway station",
+            "the train station"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "les toilettes",
+          "meaning": "the toilets / restroom",
+          "note": "Plural noun.",
+          "acceptedMeanings": [
+            "toilet",
+            "toilets",
+            "restroom",
+            "bathroom",
+            "the restroom"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "à gauche",
+          "meaning": "to the left",
+          "note": "Direction expression.",
+          "acceptedMeanings": [
+            "left",
+            "on the left"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "à droite",
+          "meaning": "to the right",
+          "note": "Direction expression.",
+          "acceptedMeanings": [
+            "right",
+            "on the right"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "tout droit",
+          "meaning": "straight ahead",
+          "note": "Direction expression.",
+          "acceptedMeanings": [
+            "straight",
+            "go straight"
+          ]
         }
       ]
     },
@@ -302,7 +847,11 @@
           "id": "p01",
           "text": "Je comprends.",
           "meaning": "I understand.",
-          "note": "The final ds are silent; prends has a nasal vowel."
+          "note": "The final ds are silent; prends has a nasal vowel.",
+          "acceptedMeanings": [
+            "I get it",
+            "I understand"
+          ]
         },
         {
           "id": "p02",
@@ -311,43 +860,142 @@
           "note": "In casual speech ne is often omitted, but learn the complete form first.",
           "acceptedAnswers": [
             "Je comprends pas."
+          ],
+          "acceptedMeanings": [
+            "I do not understand"
           ]
         },
         {
           "id": "p03",
           "text": "Parlez-vous anglais ?",
           "meaning": "Do you speak English? (polite)",
-          "note": "Use verb-subject inversion for a polite question."
+          "note": "Use verb-subject inversion for a polite question.",
+          "acceptedMeanings": [
+            "Do you speak English"
+          ]
         },
         {
           "id": "p04",
           "text": "Pouvez-vous répéter ?",
           "meaning": "Can you repeat? (polite)",
-          "note": "Both é sounds are clear and distinct."
+          "note": "Both é sounds are clear and distinct.",
+          "acceptedMeanings": [
+            "Could you repeat that",
+            "Can you repeat that"
+          ]
         },
         {
           "id": "p05",
           "text": "Plus lentement, s'il vous plaît.",
           "meaning": "More slowly, please.",
-          "note": "Lentement ends with a nasal vowel."
+          "note": "Lentement ends with a nasal vowel.",
+          "acceptedMeanings": [
+            "Slower please",
+            "Please speak more slowly"
+          ]
         },
         {
           "id": "p06",
           "text": "Qu'est-ce que c'est ?",
           "meaning": "What is it?",
-          "note": "This common question is best practiced as one connected phrase."
+          "note": "This common question is best practiced as one connected phrase.",
+          "acceptedMeanings": [
+            "What is this",
+            "What's this",
+            "What's that"
+          ]
         },
         {
           "id": "p07",
           "text": "J'aime apprendre le français.",
           "meaning": "I like learning French.",
-          "note": "Aimer takes an infinitive here: apprendre."
+          "note": "Aimer takes an infinitive here: apprendre.",
+          "acceptedMeanings": [
+            "I enjoy learning French"
+          ]
         },
         {
           "id": "p08",
           "text": "À bientôt !",
           "meaning": "See you soon!",
-          "note": "Listen for the nasal sound in bien."
+          "note": "Listen for the nasal sound in bien.",
+          "acceptedMeanings": [
+            "See you soon"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Negation",
+          "explanation": "In standard French use ne (or n') before the conjugated verb and pas after it. In conversation ne is often omitted, but the full construction is the best form to learn for writing.",
+          "examples": [
+            {
+              "text": "Je comprends.",
+              "meaning": "I understand."
+            },
+            {
+              "text": "Je ne comprends pas.",
+              "meaning": "I don't understand."
+            }
+          ]
+        },
+        {
+          "title": "Questions and infinitives",
+          "explanation": "Inversion places a verb before the subject: Parlez-vous anglais ? After pouvoir or aimer, the next verb is commonly an infinitive: répéter, apprendre. Learn the fixed question Qu'est-ce que c'est ?",
+          "examples": [
+            {
+              "text": "Pouvez-vous répéter ?",
+              "meaning": "Can you repeat?"
+            },
+            {
+              "text": "J'aime apprendre le français.",
+              "meaning": "I like learning French."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "comprendre",
+          "meaning": "to understand",
+          "note": "Je comprends is the first-person form."
+        },
+        {
+          "id": "v02",
+          "text": "répéter",
+          "meaning": "to repeat",
+          "note": "Infinitive."
+        },
+        {
+          "id": "v03",
+          "text": "lentement",
+          "meaning": "slowly",
+          "note": "Plus lentement = more slowly."
+        },
+        {
+          "id": "v04",
+          "text": "apprendre",
+          "meaning": "to learn",
+          "note": "Infinitive."
+        },
+        {
+          "id": "v05",
+          "text": "l'anglais",
+          "meaning": "English (language)",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "English"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "le français",
+          "meaning": "French (language)",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "French"
+          ]
         }
       ]
     }

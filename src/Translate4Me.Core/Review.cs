@@ -8,8 +8,8 @@ public sealed class ReviewEntry
     public int Correct { get; set; }
 }
 
-public sealed record ReviewItem(Lesson Lesson, Phrase Phrase, DateTimeOffset DueUtc);
-public enum PracticeKind { Listening, Reading, MeaningToPhrase }
+public sealed record ReviewItem(Lesson Lesson, Phrase Phrase, DateTimeOffset DueUtc, bool IsVocabulary = false);
+public enum PracticeKind { Listening, Reading, MeaningToPhrase, WriteEnglish, WriteTarget, FlashcardToEnglish, FlashcardToTarget }
 
 public static class ReviewScheduler
 {
@@ -18,25 +18,25 @@ public static class ReviewScheduler
 
     // A completed Phase 1 phrase has no review entry and is immediately eligible.
     // Mistakes from practice are eligible even if the phrase has not been marked learned.
-    public static IReadOnlyList<ReviewItem> Eligible(Course course, CourseProgress progress)
+    public static IReadOnlyList<ReviewItem> Eligible(Course course, CourseProgress progress, bool vocabulary = false)
     {
         var result = new List<ReviewItem>();
         foreach (var lesson in course.Lessons)
-        foreach (var phrase in lesson.Phrases)
+        foreach (var phrase in vocabulary ? lesson.Vocabulary ?? [] : lesson.Phrases)
         {
-            var entry = progress.FindReview(lesson.Id, phrase.Id);
-            if (entry is not null || progress.IsComplete(lesson.Id, phrase.Id))
-                result.Add(new(lesson, phrase, entry?.DueUtc ?? DateTimeOffset.MinValue));
+            var entry = progress.FindReview(lesson.Id, phrase.Id, vocabulary);
+            if (entry is not null || (!vocabulary && progress.IsComplete(lesson.Id, phrase.Id)))
+                result.Add(new(lesson, phrase, entry?.DueUtc ?? DateTimeOffset.MinValue, vocabulary));
         }
         return result.OrderBy(v => v.DueUtc).ToArray();
     }
 
-    public static IReadOnlyList<ReviewItem> Due(Course course, CourseProgress progress, DateTimeOffset now) =>
-        Eligible(course, progress).Where(item => item.DueUtc <= now).ToArray();
+    public static IReadOnlyList<ReviewItem> Due(Course course, CourseProgress progress, DateTimeOffset now, bool vocabulary = false) =>
+        Eligible(course, progress, vocabulary).Where(item => item.DueUtc <= now).ToArray();
 
-    public static ReviewEntry Record(CourseProgress progress, string lessonId, string phraseId, bool correct, DateTimeOffset now)
+    public static ReviewEntry Record(CourseProgress progress, string lessonId, string phraseId, bool correct, DateTimeOffset now, bool vocabulary = false)
     {
-        var entry = progress.GetOrCreateReview(lessonId, phraseId);
+        var entry = progress.GetOrCreateReview(lessonId, phraseId, vocabulary);
         now = now.ToUniversalTime();
         entry.Attempts++;
         if (!correct)
@@ -61,7 +61,15 @@ public static class ReviewScheduler
 
 public sealed record PracticeQuestion(ReviewItem Item, PracticeKind Kind, string Prompt, string[] Choices, int CorrectIndex)
 {
-    public bool IsCorrect(int index) => index == CorrectIndex;
+    public bool IsWritten => Kind is PracticeKind.WriteEnglish or PracticeKind.WriteTarget;
+    public bool IsFlashcard => Kind is PracticeKind.FlashcardToEnglish or PracticeKind.FlashcardToTarget;
+    public bool IsCorrect(int index) => index >= 0 && index < Choices.Length && index == CorrectIndex;
+    public bool IsCorrect(string answer) => Kind switch
+    {
+        PracticeKind.WriteEnglish => AnswerChecker.IsEnglishCorrect(answer, Item.Phrase),
+        PracticeKind.WriteTarget => AnswerChecker.IsCorrect(answer, Item.Phrase),
+        _ => false
+    };
 }
 
 public static class PracticeQuestions
@@ -69,10 +77,17 @@ public static class PracticeQuestions
     public static PracticeQuestion Create(Course course, ReviewItem item, PracticeKind kind, Random? random = null)
     {
         random ??= Random.Shared;
+        if (kind is PracticeKind.WriteEnglish or PracticeKind.WriteTarget or PracticeKind.FlashcardToEnglish or PracticeKind.FlashcardToTarget)
+        {
+            var showTarget = kind is PracticeKind.WriteEnglish or PracticeKind.FlashcardToEnglish;
+            return new(item, kind, showTarget ? item.Phrase.Text : item.Phrase.Meaning, [], -1);
+        }
+
         string Answer(Phrase p) => kind == PracticeKind.MeaningToPhrase ? p.Text : p.Meaning;
         var correct = Answer(item.Phrase);
         var choices = new List<string> { correct };
         var seen = new HashSet<string>(StringComparer.Ordinal) { AnswerChecker.Normalize(correct) };
+        var acceptedEnglish = AnswerChecker.EnglishAnswers(item.Phrase).Select(AnswerChecker.Normalize).ToHashSet(StringComparer.Ordinal);
         var promptKey = AnswerChecker.Normalize(kind == PracticeKind.MeaningToPhrase ? item.Phrase.Meaning : item.Phrase.Text);
         bool SamePrompt(Phrase p) => AnswerChecker.Normalize(kind == PracticeKind.MeaningToPhrase ? p.Meaning : p.Text) == promptKey;
 
@@ -83,12 +98,17 @@ public static class PracticeQuestions
             {
                 if (choices.Count == 4) return;
                 if (SamePrompt(phrase)) continue;
+                // Do not offer a distractor whose English answers overlap with the
+                // expected meaning of a listening or reading question.
+                if (kind != PracticeKind.MeaningToPhrase &&
+                    AnswerChecker.EnglishAnswers(phrase).Select(AnswerChecker.Normalize).Any(acceptedEnglish.Contains)) continue;
                 var answer = Answer(phrase);
                 if (seen.Add(AnswerChecker.Normalize(answer))) choices.Add(answer);
             }
         }
-        AddFrom(item.Lesson.Phrases);
-        AddFrom(course.Lessons.Where(l => l.Id != item.Lesson.Id).SelectMany(l => l.Phrases));
+        IEnumerable<Phrase> Items(Lesson lesson) => item.IsVocabulary ? lesson.Vocabulary ?? [] : lesson.Phrases;
+        AddFrom(Items(item.Lesson));
+        AddFrom(course.Lessons.Where(l => l.Id != item.Lesson.Id).SelectMany(Items));
         if (choices.Count < 2)
             throw new InvalidOperationException("This course needs at least two distinct answer choices.");
         // Fisher–Yates shuffle.

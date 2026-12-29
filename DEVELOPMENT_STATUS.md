@@ -58,3 +58,30 @@ Same feature branch; Phase 1 startup hotfix retained. User verified French playb
 ### Remaining
 
 Full grammar lessons, lesson-level assessments, spaced vocabulary cards, typing in both translation directions, natural/OneCore voices if not exposed to the desktop speech API, microphone and phoneme/tone assessment, and personalized courses are future work.
+
+## Phase 2B — Grammar, vocabulary and active recall
+
+User confirmed Phase 2A working before this update. Existing phrase IDs, content, learned flags, review records and voice preferences are retained.
+
+- **Lesson guide**: 24 new grammar explanations with examples and 72 key vocabulary entries across all 12 existing lessons. Mandarin examples and vocabulary include pinyin; French notes cover register, gender, agreement, questions and common constructions. Select vocabulary for pronunciation playback.
+- **Practice**: written translation in both directions, expected English alternatives, French accented-character insertion, and self-rated flashcards. The checker is deterministic: it ignores case/punctuation and normalizes Unicode, but accents and Chinese characters matter. It accepts authored alternatives, not arbitrary valid paraphrases. Mandarin target writing needs a Chinese input method.
+- **Vocabulary decks**: study the selected lesson's vocabulary or review due vocabulary; separate from the existing phrase queue. Flip a flashcard to see its meaning and note, then rate Knew it or Again. Turning it over alone doesn't record a grade. Vocabulary uses the same scheduling intervals without affecting phrase review or learned counts.
+- **Lesson assessment**: mixed reading, target choices, and written translation in both directions; one question per phrase, no reveal before submitting, skipped questions count against the score. A completed assessment records last/best results and attempts (80% pass mark). It neither changes learned flags nor schedules reviews; passed lessons are marked in the lesson list and guide. Assessment results are local and are not a formal proficiency certification.
+- **Compatibility**: legacy Phase 1/2A progress files load with empty vocabulary and assessment histories. The stored data has additive fields.
+
+### Phase 2B manual acceptance
+
+- [ ] Update and launch. Confirm your previous lesson/phrase, learned flags, phrase reviews and voice preferences remain.
+- [ ] In Learn select French Greetings, then Lesson guide. Read the grammar explanations and examples; choose vocabulary and test Listen/Slow.
+- [ ] Start vocabulary flashcards from the guide. Check the front doesn't show the answer, Show answer turns it over, and Knew it/Again work only after reveal. Skip doesn't record a grade.
+- [ ] Try Practice → Lesson vocabulary with both written translation directions and other exercises. Due vocabulary tracks only reviewed vocabulary; phrase review counts remain independent.
+- [ ] In Practice select a phrase lesson; Write English translation: a listed alternate answer is accepted. Write target translation: accents matter, punctuation and casing are normalized. Test French accented-character buttons and Ctrl+Enter.
+- [ ] In Mandarin, verify grammar pinyin, vocabulary display and speech playback; use a Chinese keyboard/IME for characters.
+- [ ] Start lesson assessment from the guide. Mixed modes appear; reveal is unavailable; an incorrect or skipped answer reduces the final score. Complete all questions and select Finish assessment. A score of 7/8 passes, 6/8 does not. Retake and verify last/best attempt history.
+- [ ] Restart and confirm vocabulary schedules, assessment results and existing phrase progress persist. Review a previously passed lesson and confirm a checkmark in the lesson list.
+- [ ] Recheck Google playback, existing listening/reading modes, and random/selected voice playback.
+- [ ] Inspect guide and typed-answer layouts at your usual display scaling.
+
+### Remaining
+
+Expanded curriculum, listening/written proficiency beyond curated answers, more rigorous grammar drills, natural voices where supported, and microphone-based pronunciation coaching remain future work.

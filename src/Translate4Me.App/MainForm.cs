@@ -111,7 +111,7 @@ internal sealed partial class MainForm : Form
         header.Controls.Add(LabelOf("Translate4Me", 20, Color.White, true), 0, 0);
         header.Controls.Add(LabelOf("Language studio  •  Learn, listen and translate", 10, Color.FromArgb(179, 211, 213)), 0, 1);
         root.Controls.Add(header, 0, 0);
-        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab]);
+        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab]);
         root.Controls.Add(_tabs, 0, 1);
         _status.Padding = new Padding(18, 0, 0, 0);
         root.Controls.Add(_status, 0, 2);
@@ -120,6 +120,7 @@ internal sealed partial class MainForm : Form
         BuildTranslate();
         BuildPractice();
         BuildVoices();
+        BuildGuide();
     }
 
     private void BuildLearn()
@@ -267,6 +268,7 @@ internal sealed partial class MainForm : Form
             StopSpeech();
             if (_tabs.SelectedTab == _practiceTab) UpdatePracticeSummary();
             if (_tabs.SelectedTab == _voiceTab) ShowVoiceSettingsForCourse();
+            if (_tabs.SelectedTab == _guideTab) UpdateLessonGuide();
         };
         _coursePicker.SelectedIndexChanged += (_, _) => SwitchCourse();
         _lessonList.SelectedIndexChanged += (_, _) =>
@@ -321,7 +323,8 @@ internal sealed partial class MainForm : Form
             {
                 _lessonList.Items.Clear();
                 foreach (var (lesson, index) in _course.Lessons.Select((l, i) => (l, i)))
-                    _lessonList.Items.Add($"{index + 1:D2}  {lesson.Title}  ·  {CourseProgress.Count(lesson)}/{lesson.Phrases.Count}");
+                    _lessonList.Items.Add($"{index + 1:D2}  {lesson.Title}  ·  {CourseProgress.Count(lesson)}/{lesson.Phrases.Count}" +
+                        (CourseProgress.Assessments.GetValueOrDefault(lesson.Id)?.Passed == true ? "  ✓" : ""));
                 _lessonList.SelectedIndex = selected;
             }
             finally { _lessonList.EndUpdate(); }
@@ -341,6 +344,7 @@ internal sealed partial class MainForm : Form
         _revealed = false;
         RenderPhrase();
         ResetPracticeSession();
+        UpdateLessonGuide();
     }
 
     private void RenderPhrase()

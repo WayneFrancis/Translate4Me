@@ -16,49 +16,151 @@
           "id": "p01",
           "text": "你好",
           "meaning": "Hello",
-          "note": "Nǐ hǎo. Two third tones together: the first usually becomes rising (ní hǎo)."
+          "note": "Nǐ hǎo. Two third tones together: the first usually becomes rising (ní hǎo).",
+          "acceptedMeanings": [
+            "Hi"
+          ]
         },
         {
           "id": "p02",
           "text": "您好",
           "meaning": "Hello (polite)",
-          "note": "Nín hǎo. 您 is a respectful alternative to 你."
+          "note": "Nín hǎo. 您 is a respectful alternative to 你.",
+          "acceptedMeanings": [
+            "Hello",
+            "Hi"
+          ]
         },
         {
           "id": "p03",
           "text": "早上好",
           "meaning": "Good morning",
-          "note": "Zǎoshang hǎo. The second syllable of 早上 is often unstressed."
+          "note": "Zǎoshang hǎo. The second syllable of 早上 is often unstressed.",
+          "acceptedMeanings": [
+            "Good morning"
+          ]
         },
         {
           "id": "p04",
           "text": "晚上好",
           "meaning": "Good evening",
-          "note": "Wǎnshang hǎo. Listen for the low third tone in wǎn."
+          "note": "Wǎnshang hǎo. Listen for the low third tone in wǎn.",
+          "acceptedMeanings": [
+            "Good evening"
+          ]
         },
         {
           "id": "p05",
           "text": "谢谢",
           "meaning": "Thank you",
-          "note": "Xièxie. The second syllable is commonly neutral."
+          "note": "Xièxie. The second syllable is commonly neutral.",
+          "acceptedMeanings": [
+            "Thanks"
+          ]
         },
         {
           "id": "p06",
           "text": "不客气",
           "meaning": "You're welcome",
-          "note": "Bú kèqi. 不 becomes rising before a fourth tone."
+          "note": "Bú kèqi. 不 becomes rising before a fourth tone.",
+          "acceptedMeanings": [
+            "You're welcome",
+            "No problem"
+          ]
         },
         {
           "id": "p07",
           "text": "对不起",
           "meaning": "I'm sorry",
-          "note": "Duìbuqǐ. The middle syllable is usually neutral."
+          "note": "Duìbuqǐ. The middle syllable is usually neutral.",
+          "acceptedMeanings": [
+            "I am sorry",
+            "Sorry"
+          ]
         },
         {
           "id": "p08",
           "text": "再见",
           "meaning": "Goodbye",
-          "note": "Zàijiàn. Both syllables have falling tones."
+          "note": "Zàijiàn. Both syllables have falling tones.",
+          "acceptedMeanings": [
+            "Bye",
+            "See you again"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Tones and natural speech",
+          "explanation": "Mandarin has four main lexical tones plus a neutral tone. A third tone before another third tone usually changes to a rising tone in speech; the written pinyin still records the original tones. Listen before imitating.",
+          "examples": [
+            {
+              "text": "你好 (nǐ hǎo)",
+              "meaning": "Hello"
+            },
+            {
+              "text": "您好 (nín hǎo)",
+              "meaning": "Hello (respectful)"
+            }
+          ]
+        },
+        {
+          "title": "Polite fixed expressions",
+          "explanation": "谢谢 (thank you) and 不客气 (you're welcome) are often used as a paired exchange. 再见 means see you again. 早上 and 晚上 refer to morning and evening; follow them with 好 for greetings.",
+          "examples": [
+            {
+              "text": "谢谢 (xièxie)",
+              "meaning": "Thank you"
+            },
+            {
+              "text": "不客气 (bú kèqi)",
+              "meaning": "You're welcome"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "你",
+          "meaning": "you (informal)",
+          "note": "nǐ; third tone.",
+          "acceptedMeanings": [
+            "you"
+          ]
+        },
+        {
+          "id": "v02",
+          "text": "您",
+          "meaning": "you (respectful)",
+          "note": "nín; second tone.",
+          "acceptedMeanings": [
+            "you"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "好",
+          "meaning": "good / well",
+          "note": "hǎo; third tone."
+        },
+        {
+          "id": "v04",
+          "text": "早上",
+          "meaning": "morning",
+          "note": "zǎoshang; the second syllable is commonly neutral."
+        },
+        {
+          "id": "v05",
+          "text": "晚上",
+          "meaning": "evening",
+          "note": "wǎnshang."
+        },
+        {
+          "id": "v06",
+          "text": "谢谢",
+          "meaning": "thank you",
+          "note": "xièxie."
         }
       ]
     },
@@ -72,49 +174,156 @@
           "id": "p01",
           "text": "我叫亚历克斯。",
           "meaning": "My name is Alex.",
-          "note": "Wǒ jiào Yàlìkèsī. 叫 means to be called."
+          "note": "Wǒ jiào Yàlìkèsī. 叫 means to be called.",
+          "acceptedMeanings": [
+            "I'm Alex",
+            "I am Alex",
+            "I am called Alex"
+          ]
         },
         {
           "id": "p02",
           "text": "你叫什么名字？",
           "meaning": "What is your name?",
-          "note": "Nǐ jiào shénme míngzi? 什么 means what."
+          "note": "Nǐ jiào shénme míngzi? 什么 means what.",
+          "acceptedMeanings": [
+            "What's your name"
+          ]
         },
         {
           "id": "p03",
           "text": "很高兴认识你。",
           "meaning": "Nice to meet you.",
-          "note": "Hěn gāoxìng rènshi nǐ. Practice the whole phrase rather than each syllable separately."
+          "note": "Hěn gāoxìng rènshi nǐ. Practice the whole phrase rather than each syllable separately.",
+          "acceptedMeanings": [
+            "Pleased to meet you",
+            "I'm happy to meet you"
+          ]
         },
         {
           "id": "p04",
           "text": "我是美国人。",
           "meaning": "I am American.",
-          "note": "Wǒ shì Měiguó rén. 美国 is the United States; 人 means person."
+          "note": "Wǒ shì Měiguó rén. 美国 is the United States; 人 means person.",
+          "acceptedMeanings": [
+            "I'm American"
+          ]
         },
         {
           "id": "p05",
           "text": "我住在澳大利亚。",
           "meaning": "I live in Australia.",
-          "note": "Wǒ zhù zài Àodàlìyà. 在 marks location here."
+          "note": "Wǒ zhù zài Àodàlìyà. 在 marks location here.",
+          "acceptedMeanings": [
+            "I live in Australia"
+          ]
         },
         {
           "id": "p06",
           "text": "我会说一点儿中文。",
           "meaning": "I can speak a little Chinese.",
-          "note": "Wǒ huì shuō yìdiǎnr Zhōngwén. 一 changes tone according to the next syllable."
+          "note": "Wǒ huì shuō yìdiǎnr Zhōngwén. 一 changes tone according to the next syllable.",
+          "acceptedMeanings": [
+            "I can speak a bit of Chinese",
+            "I speak a little Chinese"
+          ]
         },
         {
           "id": "p07",
           "text": "你呢？",
           "meaning": "And you?",
-          "note": "Nǐ ne? 呢 is a neutral-tone question particle."
+          "note": "Nǐ ne? 呢 is a neutral-tone question particle.",
+          "acceptedMeanings": [
+            "What about you",
+            "How about you"
+          ]
         },
         {
           "id": "p08",
           "text": "你是学生吗？",
           "meaning": "Are you a student?",
-          "note": "Nǐ shì xuésheng ma? 吗 turns this into a yes/no question."
+          "note": "Nǐ shì xuésheng ma? 吗 turns this into a yes/no question.",
+          "acceptedMeanings": [
+            "Are you a student"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Subject + verb + complement",
+          "explanation": "Mandarin commonly puts the subject first: 我叫… (I am called…). 是 links a subject to a noun or identity, unlike English it is not generally inserted before ordinary adjectives.",
+          "examples": [
+            {
+              "text": "我叫亚历克斯。 (wǒ jiào Yàlìkèsī)",
+              "meaning": "My name is Alex."
+            },
+            {
+              "text": "我是美国人。 (wǒ shì Měiguó rén)",
+              "meaning": "I am American."
+            }
+          ]
+        },
+        {
+          "title": "Questions with 吗 and 呢",
+          "explanation": "To ask yes/no questions, keep normal statement order and add 吗 (ma) at the end. 呢 (ne) often returns a question to the other person. With question words such as 什么, leave the question word in the answer's position.",
+          "examples": [
+            {
+              "text": "你是学生吗？ (nǐ shì xuésheng ma)",
+              "meaning": "Are you a student?"
+            },
+            {
+              "text": "你呢？ (nǐ ne)",
+              "meaning": "And you?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "我",
+          "meaning": "I / me",
+          "note": "wǒ; third tone."
+        },
+        {
+          "id": "v02",
+          "text": "叫",
+          "meaning": "to be called / to call",
+          "note": "jiào; fourth tone."
+        },
+        {
+          "id": "v03",
+          "text": "名字",
+          "meaning": "name",
+          "note": "míngzi; the second syllable is usually neutral.",
+          "acceptedMeanings": [
+            "a name"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "是",
+          "meaning": "to be",
+          "note": "shì; links identity to a noun."
+        },
+        {
+          "id": "v05",
+          "text": "学生",
+          "meaning": "student",
+          "note": "xuésheng.",
+          "acceptedMeanings": [
+            "a student"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "中文",
+          "meaning": "Chinese (language)",
+          "note": "Zhōngwén.",
+          "acceptedMeanings": [
+            "Chinese",
+            "Mandarin"
+          ]
         }
       ]
     },
@@ -128,49 +337,147 @@
           "id": "p01",
           "text": "一、二、三。",
           "meaning": "One, two, three.",
-          "note": "Yī, èr, sān. Listen to the different tones."
+          "note": "Yī, èr, sān. Listen to the different tones.",
+          "acceptedMeanings": [
+            "1 2 3"
+          ]
         },
         {
           "id": "p02",
           "text": "四、五、六。",
           "meaning": "Four, five, six.",
-          "note": "Sì, wǔ, liù. Distinguish the tongue position in sì."
+          "note": "Sì, wǔ, liù. Distinguish the tongue position in sì.",
+          "acceptedMeanings": [
+            "4 5 6"
+          ]
         },
         {
           "id": "p03",
           "text": "七、八、九、十。",
           "meaning": "Seven, eight, nine, ten.",
-          "note": "Qī, bā, jiǔ, shí. Q and sh have distinct tongue positions."
+          "note": "Qī, bā, jiǔ, shí. Q and sh have distinct tongue positions.",
+          "acceptedMeanings": [
+            "7 8 9 10"
+          ]
         },
         {
           "id": "p04",
           "text": "十一",
           "meaning": "Eleven",
-          "note": "Shíyī. Ten plus one."
+          "note": "Shíyī. Ten plus one.",
+          "acceptedMeanings": [
+            "11"
+          ]
         },
         {
           "id": "p05",
           "text": "二十",
           "meaning": "Twenty",
-          "note": "Èrshí. Two tens."
+          "note": "Èrshí. Two tens.",
+          "acceptedMeanings": [
+            "20"
+          ]
         },
         {
           "id": "p06",
           "text": "现在几点？",
           "meaning": "What time is it now?",
-          "note": "Xiànzài jǐ diǎn? 几 asks for a number."
+          "note": "Xiànzài jǐ diǎn? 几 asks for a number.",
+          "acceptedMeanings": [
+            "What time is it",
+            "What's the time now"
+          ]
         },
         {
           "id": "p07",
           "text": "现在两点。",
           "meaning": "It is two o'clock now.",
-          "note": "Xiànzài liǎng diǎn. Use 两 before 点 here."
+          "note": "Xiànzài liǎng diǎn. Use 两 before 点 here.",
+          "acceptedMeanings": [
+            "It's two o'clock now",
+            "It is 2 o'clock now",
+            "It's 2 o'clock now"
+          ]
         },
         {
           "id": "p08",
           "text": "明天见！",
           "meaning": "See you tomorrow!",
-          "note": "Míngtiān jiàn. 明天 means tomorrow."
+          "note": "Míngtiān jiàn. 明天 means tomorrow.",
+          "acceptedMeanings": [
+            "See you tomorrow"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Building numbers",
+          "explanation": "The digits combine regularly: 十一 is ten + one (11); 二十 is two + ten (20); 二十一 is twenty-one. Use 两 (liǎng) before many quantity expressions, but 二 (èr) when naming the digit or building numbers.",
+          "examples": [
+            {
+              "text": "十一 (shíyī)",
+              "meaning": "Eleven"
+            },
+            {
+              "text": "二十 (èrshí)",
+              "meaning": "Twenty"
+            }
+          ]
+        },
+        {
+          "title": "Telling time",
+          "explanation": "点 (diǎn) follows the hour. Use 几 (jǐ) to ask for a small number, as in 几点 (what time). 现在 can precede the time expression.",
+          "examples": [
+            {
+              "text": "现在几点？ (xiànzài jǐ diǎn)",
+              "meaning": "What time is it now?"
+            },
+            {
+              "text": "现在两点。 (xiànzài liǎng diǎn)",
+              "meaning": "It's two o'clock now."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "一",
+          "meaning": "one",
+          "note": "yī; tone may change in connected speech."
+        },
+        {
+          "id": "v02",
+          "text": "二",
+          "meaning": "two",
+          "note": "èr; used in counting and compound numbers."
+        },
+        {
+          "id": "v03",
+          "text": "两",
+          "meaning": "two (quantity)",
+          "note": "liǎng; often before counters and 点."
+        },
+        {
+          "id": "v04",
+          "text": "十",
+          "meaning": "ten",
+          "note": "shí; second tone."
+        },
+        {
+          "id": "v05",
+          "text": "现在",
+          "meaning": "now",
+          "note": "xiànzài."
+        },
+        {
+          "id": "v06",
+          "text": "点",
+          "meaning": "o'clock / point",
+          "note": "diǎn; third tone.",
+          "acceptedMeanings": [
+            "o'clock"
+          ]
         }
       ]
     },
@@ -184,49 +491,154 @@
           "id": "p01",
           "text": "我想喝水。",
           "meaning": "I would like to drink water.",
-          "note": "Wǒ xiǎng hē shuǐ. 喝 is to drink."
+          "note": "Wǒ xiǎng hē shuǐ. 喝 is to drink.",
+          "acceptedMeanings": [
+            "I want to drink water",
+            "I'd like to drink water"
+          ]
         },
         {
           "id": "p02",
           "text": "一杯茶，谢谢。",
           "meaning": "A cup of tea, thank you.",
-          "note": "Yì bēi chá, xièxie. 杯 is a classifier for cups."
+          "note": "Yì bēi chá, xièxie. 杯 is a classifier for cups.",
+          "acceptedMeanings": [
+            "One cup of tea thanks",
+            "A cup of tea thanks"
+          ]
         },
         {
           "id": "p03",
           "text": "我要一杯咖啡。",
           "meaning": "I would like a cup of coffee.",
-          "note": "Wǒ yào yì bēi kāfēi. 咖啡 is a loanword."
+          "note": "Wǒ yào yì bēi kāfēi. 咖啡 is a loanword.",
+          "acceptedMeanings": [
+            "I'd like a cup of coffee",
+            "I want a cup of coffee"
+          ]
         },
         {
           "id": "p04",
           "text": "你们有牛奶吗？",
           "meaning": "Do you have milk?",
-          "note": "Nǐmen yǒu niúnǎi ma? 你们 is plural you."
+          "note": "Nǐmen yǒu niúnǎi ma? 你们 is plural you.",
+          "acceptedMeanings": [
+            "Do you have any milk",
+            "Have you got milk"
+          ]
         },
         {
           "id": "p05",
           "text": "这个多少钱？",
           "meaning": "How much is this?",
-          "note": "Zhège duōshao qián? 多少 asks how much or how many."
+          "note": "Zhège duōshao qián? 多少 asks how much or how many.",
+          "acceptedMeanings": [
+            "How much does this cost"
+          ]
         },
         {
           "id": "p06",
           "text": "很好吃。",
           "meaning": "It's very tasty.",
-          "note": "Hěn hǎochī. 好吃 literally means good to eat."
+          "note": "Hěn hǎochī. 好吃 literally means good to eat.",
+          "acceptedMeanings": [
+            "It is very tasty",
+            "It's delicious",
+            "Very delicious"
+          ]
         },
         {
           "id": "p07",
           "text": "不用了，谢谢。",
           "meaning": "No need, thank you.",
-          "note": "Bú yòng le, xièxie. 不 becomes rising before 用."
+          "note": "Bú yòng le, xièxie. 不 becomes rising before 用.",
+          "acceptedMeanings": [
+            "No thank you",
+            "No need thanks"
+          ]
         },
         {
           "id": "p08",
           "text": "请买单。",
           "meaning": "The bill, please.",
-          "note": "Qǐng mǎidān. 请 adds politeness."
+          "note": "Qǐng mǎidān. 请 adds politeness.",
+          "acceptedMeanings": [
+            "Check please",
+            "The check please",
+            "Bill please"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Measure words and quantities",
+          "explanation": "Use number + measure word + noun for a counted item: 一杯茶 (one cup of tea). 杯 is a cup or glass measure word, and 个 is a common general classifier.",
+          "examples": [
+            {
+              "text": "一杯茶。 (yì bēi chá)",
+              "meaning": "A cup of tea."
+            },
+            {
+              "text": "一杯咖啡。 (yì bēi kāfēi)",
+              "meaning": "A cup of coffee."
+            }
+          ]
+        },
+        {
+          "title": "Requests and possession",
+          "explanation": "想 + verb expresses wanting or intending; 要 commonly requests a desired item. 有 means have/exist. Add 吗 for a yes/no question: 你们有牛奶吗？",
+          "examples": [
+            {
+              "text": "我想喝水。 (wǒ xiǎng hē shuǐ)",
+              "meaning": "I would like to drink water."
+            },
+            {
+              "text": "你们有牛奶吗？ (nǐmen yǒu niúnǎi ma)",
+              "meaning": "Do you have milk?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "水",
+          "meaning": "water",
+          "note": "shuǐ."
+        },
+        {
+          "id": "v02",
+          "text": "茶",
+          "meaning": "tea",
+          "note": "chá."
+        },
+        {
+          "id": "v03",
+          "text": "咖啡",
+          "meaning": "coffee",
+          "note": "kāfēi."
+        },
+        {
+          "id": "v04",
+          "text": "牛奶",
+          "meaning": "milk",
+          "note": "niúnǎi."
+        },
+        {
+          "id": "v05",
+          "text": "杯",
+          "meaning": "cup / glass (measure word)",
+          "note": "bēi; follows a number.",
+          "acceptedMeanings": [
+            "cup",
+            "glass"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "钱",
+          "meaning": "money",
+          "note": "qián; 多少钱 asks how much."
         }
       ]
     },
@@ -240,49 +652,162 @@
           "id": "p01",
           "text": "请问，洗手间在哪里？",
           "meaning": "Excuse me, where is the restroom?",
-          "note": "Qǐngwèn, xǐshǒujiān zài nǎli? 请问 politely introduces a question."
+          "note": "Qǐngwèn, xǐshǒujiān zài nǎli? 请问 politely introduces a question.",
+          "acceptedMeanings": [
+            "Excuse me where is the toilet",
+            "Excuse me where is the bathroom",
+            "May I ask where the restroom is"
+          ]
         },
         {
           "id": "p02",
           "text": "火车站在哪里？",
           "meaning": "Where is the railway station?",
-          "note": "Huǒchēzhàn zài nǎli? 火车 means train."
+          "note": "Huǒchēzhàn zài nǎli? 火车 means train.",
+          "acceptedMeanings": [
+            "Where is the train station",
+            "Where's the train station"
+          ]
         },
         {
           "id": "p03",
           "text": "往左走。",
           "meaning": "Go left.",
-          "note": "Wǎng zuǒ zǒu. Three third tones: listen to natural connected speech."
+          "note": "Wǎng zuǒ zǒu. Three third tones: listen to natural connected speech.",
+          "acceptedMeanings": [
+            "Turn left",
+            "Walk left"
+          ]
         },
         {
           "id": "p04",
           "text": "往右走。",
           "meaning": "Go right.",
-          "note": "Wǎng yòu zǒu. 右 has a falling tone."
+          "note": "Wǎng yòu zǒu. 右 has a falling tone.",
+          "acceptedMeanings": [
+            "Turn right",
+            "Walk right"
+          ]
         },
         {
           "id": "p05",
           "text": "一直走。",
           "meaning": "Go straight ahead.",
-          "note": "Yìzhí zǒu. 一 changes tone before 直."
+          "note": "Yìzhí zǒu. 一 changes tone before 直.",
+          "acceptedMeanings": [
+            "Keep going straight",
+            "Go straight"
+          ]
         },
         {
           "id": "p06",
           "text": "离这里很近。",
           "meaning": "It's very close to here.",
-          "note": "Lí zhèli hěn jìn. 离 describes distance from a place."
+          "note": "Lí zhèli hěn jìn. 离 describes distance from a place.",
+          "acceptedMeanings": [
+            "It is very close to here",
+            "It's very near here"
+          ]
         },
         {
           "id": "p07",
           "text": "我迷路了。",
           "meaning": "I am lost.",
-          "note": "Wǒ mílù le. 了 indicates a changed situation."
+          "note": "Wǒ mílù le. 了 indicates a changed situation.",
+          "acceptedMeanings": [
+            "I'm lost"
+          ]
         },
         {
           "id": "p08",
           "text": "你能帮我吗？",
           "meaning": "Can you help me?",
-          "note": "Nǐ néng bāng wǒ ma? 能 expresses ability here."
+          "note": "Nǐ néng bāng wǒ ma? 能 expresses ability here.",
+          "acceptedMeanings": [
+            "Could you help me"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Place questions",
+          "explanation": "在哪里 literally asks at where. Put the place being asked about first, then 在哪里. 请问 introduces a polite request for information.",
+          "examples": [
+            {
+              "text": "火车站在哪里？ (huǒchēzhàn zài nǎlǐ)",
+              "meaning": "Where is the railway station?"
+            },
+            {
+              "text": "洗手间在哪里？ (xǐshǒujiān zài nǎlǐ)",
+              "meaning": "Where is the restroom?"
+            }
+          ]
+        },
+        {
+          "title": "Direction and distance",
+          "explanation": "往 indicates movement toward a direction, followed by 左 or 右 and 走. 离 marks a reference point for distance. 很近 means quite near or very near in context.",
+          "examples": [
+            {
+              "text": "往左走。 (wǎng zuǒ zǒu)",
+              "meaning": "Go left."
+            },
+            {
+              "text": "离这里很近。 (lí zhèlǐ hěn jìn)",
+              "meaning": "It's very close to here."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "哪里",
+          "meaning": "where",
+          "note": "nǎlǐ."
+        },
+        {
+          "id": "v02",
+          "text": "火车站",
+          "meaning": "railway station",
+          "note": "huǒchēzhàn.",
+          "acceptedMeanings": [
+            "train station",
+            "the train station",
+            "railway station"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "洗手间",
+          "meaning": "restroom",
+          "note": "xǐshǒujiān.",
+          "acceptedMeanings": [
+            "bathroom",
+            "toilet",
+            "the restroom"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "左",
+          "meaning": "left",
+          "note": "zuǒ."
+        },
+        {
+          "id": "v05",
+          "text": "右",
+          "meaning": "right",
+          "note": "yòu."
+        },
+        {
+          "id": "v06",
+          "text": "近",
+          "meaning": "near / close",
+          "note": "jìn.",
+          "acceptedMeanings": [
+            "nearby",
+            "close"
+          ]
         }
       ]
     },
@@ -296,49 +821,158 @@
           "id": "p01",
           "text": "我明白了。",
           "meaning": "I understand now.",
-          "note": "Wǒ míngbai le. 明白 means to understand."
+          "note": "Wǒ míngbai le. 明白 means to understand.",
+          "acceptedMeanings": [
+            "I get it now",
+            "I understand now"
+          ]
         },
         {
           "id": "p02",
           "text": "我不明白。",
           "meaning": "I don't understand.",
-          "note": "Wǒ bù míngbai. 不 keeps its falling tone before 明."
+          "note": "Wǒ bù míngbai. 不 keeps its falling tone before 明.",
+          "acceptedMeanings": [
+            "I do not understand"
+          ]
         },
         {
           "id": "p03",
           "text": "你会说英语吗？",
           "meaning": "Can you speak English?",
-          "note": "Nǐ huì shuō Yīngyǔ ma? 会 means know how to."
+          "note": "Nǐ huì shuō Yīngyǔ ma? 会 means know how to.",
+          "acceptedMeanings": [
+            "Can you speak English",
+            "Do you speak English"
+          ]
         },
         {
           "id": "p04",
           "text": "请再说一遍。",
           "meaning": "Please say it again.",
-          "note": "Qǐng zài shuō yí biàn. 一 rises before fourth-tone 遍."
+          "note": "Qǐng zài shuō yí biàn. 一 rises before fourth-tone 遍.",
+          "acceptedMeanings": [
+            "Please repeat that",
+            "Please say that again"
+          ]
         },
         {
           "id": "p05",
           "text": "请说慢一点儿。",
           "meaning": "Please speak a little more slowly.",
-          "note": "Qǐng shuō màn yìdiǎnr. 慢 means slow."
+          "note": "Qǐng shuō màn yìdiǎnr. 慢 means slow.",
+          "acceptedMeanings": [
+            "Please speak a bit slower",
+            "Please speak a little slower"
+          ]
         },
         {
           "id": "p06",
           "text": "这是什么意思？",
           "meaning": "What does this mean?",
-          "note": "Zhè shì shénme yìsi? 意思 means meaning."
+          "note": "Zhè shì shénme yìsi? 意思 means meaning.",
+          "acceptedMeanings": [
+            "What does that mean",
+            "What is the meaning of this"
+          ]
         },
         {
           "id": "p07",
           "text": "我喜欢学习中文。",
           "meaning": "I like learning Chinese.",
-          "note": "Wǒ xǐhuan xuéxí Zhōngwén. 喜欢 means to like."
+          "note": "Wǒ xǐhuan xuéxí Zhōngwén. 喜欢 means to like.",
+          "acceptedMeanings": [
+            "I enjoy learning Chinese"
+          ]
         },
         {
           "id": "p08",
           "text": "很高兴和你聊天。",
           "meaning": "It was nice chatting with you.",
-          "note": "Hěn gāoxìng hé nǐ liáotiān. 聊天 means to chat."
+          "note": "Hěn gāoxìng hé nǐ liáotiān. 聊天 means to chat.",
+          "acceptedMeanings": [
+            "It was nice talking with you",
+            "Nice chatting with you"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Negation and changed situations",
+          "explanation": "不 goes before a verb or adjective to negate it. In 我明白了, sentence-final 了 indicates a change of understanding (now I understand); it is not simply a past-tense ending.",
+          "examples": [
+            {
+              "text": "我不明白。 (wǒ bù míngbai)",
+              "meaning": "I don't understand."
+            },
+            {
+              "text": "我明白了。 (wǒ míngbai le)",
+              "meaning": "I understand now."
+            }
+          ]
+        },
+        {
+          "title": "Abilities and requests",
+          "explanation": "会 + verb can express an acquired skill, such as speaking a language. 请 introduces a polite request; 再 means again in 再说一遍. 一点儿 means a little, which softens a request such as 说慢一点儿.",
+          "examples": [
+            {
+              "text": "你会说英语吗？ (nǐ huì shuō Yīngyǔ ma)",
+              "meaning": "Can you speak English?"
+            },
+            {
+              "text": "请再说一遍。 (qǐng zài shuō yí biàn)",
+              "meaning": "Please say it again."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "明白",
+          "meaning": "to understand",
+          "note": "míngbai.",
+          "acceptedMeanings": [
+            "understand"
+          ]
+        },
+        {
+          "id": "v02",
+          "text": "不",
+          "meaning": "not",
+          "note": "bù; becomes bú before another fourth tone."
+        },
+        {
+          "id": "v03",
+          "text": "会",
+          "meaning": "can / know how to",
+          "note": "huì.",
+          "acceptedMeanings": [
+            "can",
+            "be able to"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "说",
+          "meaning": "to speak / say",
+          "note": "shuō.",
+          "acceptedMeanings": [
+            "speak",
+            "say"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "再",
+          "meaning": "again",
+          "note": "zài; for repetition or doing something again."
+        },
+        {
+          "id": "v06",
+          "text": "慢",
+          "meaning": "slow",
+          "note": "màn."
         }
       ]
     }
