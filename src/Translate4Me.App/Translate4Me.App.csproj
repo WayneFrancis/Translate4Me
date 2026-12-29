@@ -13,12 +13,4 @@
     <PackageReference Include="System.Speech" Version="10.0.0" />
     <None Include="../../Courses/*.json" Link="Courses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- WebView2 includes an unused WPF reference in WinForms projects.
-       Remove it before assembly resolution to prevent the WindowsBase version conflict.
-       See https://github.com/dotnet/winforms/issues/13358. -->
-  <Target Name="ExcludeUnusedWebView2Wpf" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseWPF)' != 'true'">
-    <ItemGroup>
-      <Reference Remove="@(Reference->WithMetadataValue('FileName', 'Microsoft.Web.WebView2.Wpf'))" />
-    </ItemGroup>
-  </Target>
 </Project>

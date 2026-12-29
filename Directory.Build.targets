@@ -1,0 +1,12 @@
+<Project>
+  <!-- WebView2 adds its unused WPF assembly transitively to WinForms projects.
+       Remove it from WinForms-only builds to avoid a WindowsBase version conflict.
+       See https://github.com/dotnet/winforms/issues/13358. -->
+  <Target Name="ExcludeUnusedWebView2Wpf"
+          BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(UseWindowsForms)' == 'true' and '$(UseWPF)' != 'true'">
+    <ItemGroup>
+      <Reference Remove="@(Reference->WithMetadataValue('FileName', 'Microsoft.Web.WebView2.Wpf'))" />
+    </ItemGroup>
+  </Target>
+</Project>
