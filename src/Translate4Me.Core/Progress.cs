@@ -15,7 +15,6 @@ public sealed class LearningProgress
     public CourseProgress ForCourse(string id)
     {
         if (!Courses.TryGetValue(id, out var progress)) Courses[id] = progress = new();
-        foreach (var preference in progress.SpeechPreferences.Values) preference.Validate();
         return progress;
     }
 }
