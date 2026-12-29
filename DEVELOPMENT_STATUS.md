@@ -10,6 +10,12 @@ Implemented scope:
 - Course/lesson switching, study navigation, native speech including slower playback, Google reference page, writing recall/check, mark learned and resume progress.
 - Translator with explicit browser handoff, language selection and manual Google speaker interaction.
 
+### Phase 1 startup hotfix
+
+- Fixed early combo box selection before data-bound items are realized. Course and language choices are now populated synchronously; defaults use language codes.
+- Added a Windows form smoke test for construction, visible controls, language defaults, course switching and resume persistence using a temporary progress directory.
+- Startup errors now return a nonzero exit code and write diagnostic details to `%LOCALAPPDATA%\Translate4Me\startup-error.log`.
+
 ### Windows manual acceptance
 
 - [ ] Build succeeds; application starts without needing an API key.

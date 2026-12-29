@@ -5,5 +5,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Translate4Me.SmokeTests/Translate4Me.SmokeTests.csproj" />
+    <Project Path="tests/Translate4Me.WindowsSmokeTests/Translate4Me.WindowsSmokeTests.csproj" />
   </Folder>
 </Solution>

@@ -36,6 +36,7 @@ Build and run the dependency-free core smoke-test harness:
 ```powershell
 dotnet build Translate4Me.slnx -c Release
 dotnet run --project tests/Translate4Me.SmokeTests -c Release --no-build
+dotnet run --project tests/Translate4Me.WindowsSmokeTests -c Release --no-build
 ```
 
 ## Design
@@ -44,6 +45,9 @@ dotnet run --project tests/Translate4Me.SmokeTests -c Release --no-build
 - **Translate4Me.App** contains the WinForms interface, WebView2 navigation and Windows speech service.
 - **Courses** contains UTF-8 JSON course definitions, copied alongside the executable. Additional course files are discovered at startup. Stable course, lesson and phrase IDs preserve progress between revisions. A new course must use valid speech culture and Google language codes, and English meanings for the Phase 1 learning workflow.
 - **Translate4Me.SmokeTests** tests course content, Unicode/answer matching, translation URL encoding, and progress round trips.
+- **Translate4Me.WindowsSmokeTests** constructs and shows the actual Windows form, checks initialized language and course controls, switches courses and verifies resume with isolated temporary progress. It does not require Google Translate, a microphone or installed speech voices.
+
+If startup fails, the error dialog includes the location of `startup-error.log` with the exception and stack trace.
 
 Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses a separate data directory there. No account or microphone access is used. Only text sent via the explicit Google actions is passed to the Google site. Its privacy terms apply; do not enter sensitive text. Google Translate page behavior is outside this app's control. The app does not scrape the page, execute Google-page scripts, call undocumented translation or audio endpoints, or bypass rate limits.
 

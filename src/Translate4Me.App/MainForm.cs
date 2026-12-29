@@ -16,8 +16,8 @@ internal sealed class MainForm : Form
     private readonly ProgressStore _store;
     private readonly LearningProgress _progress;
     private readonly WindowsSpeech _speech = new();
-    private readonly ComboBox _coursePicker = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
-    private readonly ListBox _lessonList = new() { Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.None };
+    private readonly ComboBox _coursePicker = new() { Name = "CoursePicker", DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
+    private readonly ListBox _lessonList = new() { Name = "LessonList", Dock = DockStyle.Fill, IntegralHeight = false, BorderStyle = BorderStyle.None };
     private readonly Label _courseOverview = LabelOf("", 10, Muted);
     private readonly Label _goal = LabelOf("", 15, Ink, true);
     private readonly Label _explanation = LabelOf("", 11, Muted);
@@ -41,8 +41,8 @@ internal sealed class MainForm : Form
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 11) };
     private readonly TabPage _learnTab = new("Learn") { BackColor = Canvas };
     private readonly TabPage _translateTab = new("Translate") { BackColor = Canvas };
-    private readonly ComboBox _source = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 142 };
-    private readonly ComboBox _target = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 142 };
+    private readonly ComboBox _source = new() { Name = "SourceLanguage", DropDownStyle = ComboBoxStyle.DropDownList, Width = 142 };
+    private readonly ComboBox _target = new() { Name = "TargetLanguage", DropDownStyle = ComboBoxStyle.DropDownList, Width = 142 };
     private readonly TextBox _translation = new() { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, MaxLength = 5000 };
     private readonly Label _webStatus = LabelOf("Enter text, choose languages and select Translate.", 10, Muted);
     private readonly Panel _webContainer = new() { Dock = DockStyle.Fill, BackColor = Paper };
@@ -60,8 +60,13 @@ internal sealed class MainForm : Form
     private Phrase Phrase => _lesson.Phrases[_index];
     private CourseProgress CourseProgress => _progress.ForCourse(_course.Id);
 
-    public MainForm()
+    public MainForm(string? dataDirectory = null)
     {
+        _phraseText.Name = "PhraseText";
+        _meaning.Name = "PhraseMeaning";
+        _tabs.Name = "WorkspaceTabs";
+        _next.Name = "NextPhrase";
+        _mark.Name = "MarkLearned";
         Text = "Translate4Me";
         Font = new Font("Segoe UI", 11);
         ForeColor = Ink;
@@ -70,7 +75,7 @@ internal sealed class MainForm : Form
         Size = new Size(1260, 910);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        var userDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Translate4Me");
+        var userDir = dataDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Translate4Me");
         _store = new ProgressStore(Path.Combine(userDir, "progress.json"));
         try { _progress = _store.Load(); }
         catch (Exception ex)
@@ -84,7 +89,7 @@ internal sealed class MainForm : Form
         _courses = CourseCatalog.Load(Path.Combine(AppContext.BaseDirectory, "Courses"));
         BuildUi();
         _coursePicker.DisplayMember = nameof(Course.Name);
-        _coursePicker.DataSource = _courses.ToArray();
+        _coursePicker.Items.AddRange(_courses.ToArray());
         var resumeCourse = _courses.ToList().FindIndex(c => c.Id == _progress.LastCourseId);
         _coursePicker.SelectedIndex = Math.Max(0, resumeCourse);
         BindEvents();
@@ -227,10 +232,12 @@ internal sealed class MainForm : Form
                 if (!allLanguages.Any(l => l.Code == code))
                     allLanguages.Add(new Language(code, code));
         }
-        _source.DataSource = allLanguages.ToArray();
-        _target.DataSource = allLanguages.Skip(1).ToArray();
-        _source.SelectedIndex = 1;
-        _target.SelectedIndex = 1;
+        // Unparented WinForms controls may not have a BindingContext yet.
+        // Populate the item collections synchronously before selecting defaults.
+        _source.Items.AddRange(allLanguages.ToArray());
+        _target.Items.AddRange(allLanguages.Where(l => l.Code != "auto").ToArray());
+        SelectLanguage(_source, "en");
+        SelectLanguage(_target, "fr");
         var swap = ButtonOf("Swap", false, (_, _) =>
         {
             var from = (Language)_source.SelectedItem!;
