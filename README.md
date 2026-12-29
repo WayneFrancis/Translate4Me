@@ -1,0 +1,57 @@
+# Translate4Me
+
+A Windows desktop language-learning and translation studio. Start with a structured beginner course, listen to phrases at normal or slow speed, practice recalling the written phrase, and return to your progress later.
+
+## Phase 1
+
+- French (France) and Mandarin Chinese (Simplified Chinese), six introductory lessons each, eight study phrases per lesson.
+- Individual vocabulary, phrases, grammar/context notes, and pronunciation pointers (Mandarin includes tone-marked pinyin).
+- Learn mode displays the target phrase, English gloss, and note. Writing practice hides the target phrase and checks a typed response. Exact-answer checking does not claim to recognize all valid translations.
+- Direct Windows speech at normal and slower speed, using an enabled desktop voice of the requested language. The app reports missing voices rather than silently reading with the wrong language.
+- Google Translate as an embedded, user-controlled WebView2 page. A lesson's Google playback button pre-fills the target phrase for listening. Click Google's speaker icon; Google playback is not automated. An external-browser fallback is available.
+- Translation workspace with source/target selectors, swap, multilingual text input and the embedded Google site. The site itself offers its full set of translation languages.
+- Local progress per course, with resume position and learned-phrase tracking.
+
+These are introductory lessons, not complete CEFR-level courses or assessments of fluency.
+
+## Requirements
+
+- Windows 11, Visual Studio 2026 with the .NET desktop development workload, or the .NET 10 SDK.
+- Microsoft Edge WebView2 Evergreen Runtime to use the embedded Google page (otherwise use the browser fallback).
+- An internet connection for Google Translate; content and learning progress are local.
+- For direct Windows speech, install the appropriate desktop speech/language voice in Windows Settings. Some Windows natural/OneCore voices may not be exposed to System.Speech; Google playback is available as an alternative.
+
+No Google API key or cloud billing account is required for this first version.
+
+## Run
+
+Open `Translate4Me.slnx` in Visual Studio and set `Translate4Me.App` as the startup project, or run:
+
+```powershell
+dotnet run --project src/Translate4Me.App
+```
+
+Build and run the dependency-free core smoke-test harness:
+
+```powershell
+dotnet build Translate4Me.slnx -c Release
+dotnet run --project tests/Translate4Me.SmokeTests -c Release --no-build
+```
+
+## Design
+
+- **Translate4Me.Core** contains course records, course validation, progress storage, written answer matching and Google URL construction. It has no Windows dependency.
+- **Translate4Me.App** contains the WinForms interface, WebView2 navigation and Windows speech service.
+- **Courses** contains UTF-8 JSON course definitions, copied alongside the executable. Additional course files are discovered at startup. Stable course, lesson and phrase IDs preserve progress between revisions. A new course must use valid speech culture and Google language codes, and English meanings for the Phase 1 learning workflow.
+- **Translate4Me.SmokeTests** tests course content, Unicode/answer matching, translation URL encoding, and progress round trips.
+
+Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses a separate data directory there. No account or microphone access is used. Only text sent via the explicit Google actions is passed to the Google site. Its privacy terms apply; do not enter sensitive text. Google Translate page behavior is outside this app's control. The app does not scrape the page, execute Google-page scripts, call undocumented translation or audio endpoints, or bypass rate limits.
+
+## Planned phases
+
+1. **Phase 1**: validate the starter course, listening, translation and progress in actual Windows/Google sessions.
+2. **Phase 2**: richer course sequencing, grammar explanations, listening-comprehension exercises, flashcards, spaced review scheduling, bookmarks and lesson editor/import.
+3. **Phase 3**: pronunciation practice, microphone opt-in, playback/record comparison, explicit selection of accent/dialect and reliable speech recognition. Evaluate a provider that offers phoneme-level pronunciation assessment, timing and feedback; do not substitute mere transcription similarity for pronunciation accuracy. Assess Mandarin tones and French phonemes with language-specific support. Prefer an optional local or properly authenticated cloud provider with a clear privacy/cost model.
+4. **Phase 4**: translation integration through a supported API if native translation output and direct high-quality Google speech become necessary. Google Translate's public website has no stable application API for invoking its page controls; Google Cloud Translation and Text-to-Speech are separate supported services with authentication and usage costs.
+
+See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for acceptance checks and scope.

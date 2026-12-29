@@ -1,0 +1,346 @@
+{
+  "id": "zh-mandarin-beginner",
+  "name": "Mandarin Chinese · Beginner",
+  "sourceLanguage": "en",
+  "targetLanguage": "zh-CN",
+  "speechCulture": "zh-CN",
+  "description": "Simplified characters, pinyin and everyday Mandarin.",
+  "lessons": [
+    {
+      "id": "greetings",
+      "title": "Greetings",
+      "goal": "Greet people and use polite phrases",
+      "explanation": "Mandarin has four main lexical tones plus a neutral tone. Pinyin marks the tones: mā (high), má (rising), mǎ (low), mà (falling). Listen to whole phrases.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "你好",
+          "meaning": "Hello",
+          "note": "Nǐ hǎo. Two third tones together: the first usually becomes rising (ní hǎo)."
+        },
+        {
+          "id": "p02",
+          "text": "您好",
+          "meaning": "Hello (polite)",
+          "note": "Nín hǎo. 您 is a respectful alternative to 你."
+        },
+        {
+          "id": "p03",
+          "text": "早上好",
+          "meaning": "Good morning",
+          "note": "Zǎoshang hǎo. The second syllable of 早上 is often unstressed."
+        },
+        {
+          "id": "p04",
+          "text": "晚上好",
+          "meaning": "Good evening",
+          "note": "Wǎnshang hǎo. Listen for the low third tone in wǎn."
+        },
+        {
+          "id": "p05",
+          "text": "谢谢",
+          "meaning": "Thank you",
+          "note": "Xièxie. The second syllable is commonly neutral."
+        },
+        {
+          "id": "p06",
+          "text": "不客气",
+          "meaning": "You're welcome",
+          "note": "Bú kèqi. 不 becomes rising before a fourth tone."
+        },
+        {
+          "id": "p07",
+          "text": "对不起",
+          "meaning": "I'm sorry",
+          "note": "Duìbuqǐ. The middle syllable is usually neutral."
+        },
+        {
+          "id": "p08",
+          "text": "再见",
+          "meaning": "Goodbye",
+          "note": "Zàijiàn. Both syllables have falling tones."
+        }
+      ]
+    },
+    {
+      "id": "introductions",
+      "title": "Introductions",
+      "goal": "Introduce yourself and ask names",
+      "explanation": "Mandarin often uses subject–verb–object order. 是 (shì) links a person to an identity. 吗 at the end turns a statement into a yes/no question.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我叫亚历克斯。",
+          "meaning": "My name is Alex.",
+          "note": "Wǒ jiào Yàlìkèsī. 叫 means to be called."
+        },
+        {
+          "id": "p02",
+          "text": "你叫什么名字？",
+          "meaning": "What is your name?",
+          "note": "Nǐ jiào shénme míngzi? 什么 means what."
+        },
+        {
+          "id": "p03",
+          "text": "很高兴认识你。",
+          "meaning": "Nice to meet you.",
+          "note": "Hěn gāoxìng rènshi nǐ. Practice the whole phrase rather than each syllable separately."
+        },
+        {
+          "id": "p04",
+          "text": "我是美国人。",
+          "meaning": "I am American.",
+          "note": "Wǒ shì Měiguó rén. 美国 is the United States; 人 means person."
+        },
+        {
+          "id": "p05",
+          "text": "我住在澳大利亚。",
+          "meaning": "I live in Australia.",
+          "note": "Wǒ zhù zài Àodàlìyà. 在 marks location here."
+        },
+        {
+          "id": "p06",
+          "text": "我会说一点儿中文。",
+          "meaning": "I can speak a little Chinese.",
+          "note": "Wǒ huì shuō yìdiǎnr Zhōngwén. 一 changes tone according to the next syllable."
+        },
+        {
+          "id": "p07",
+          "text": "你呢？",
+          "meaning": "And you?",
+          "note": "Nǐ ne? 呢 is a neutral-tone question particle."
+        },
+        {
+          "id": "p08",
+          "text": "你是学生吗？",
+          "meaning": "Are you a student?",
+          "note": "Nǐ shì xuésheng ma? 吗 turns this into a yes/no question."
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Numbers and time",
+      "goal": "Count and ask the time",
+      "explanation": "Mandarin numbers follow regular patterns: 十一 is ten-one (11), 二十 is two-ten (20). 点 marks o’clock. 两 is common before time units when saying two o'clock.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "一、二、三。",
+          "meaning": "One, two, three.",
+          "note": "Yī, èr, sān. Listen to the different tones."
+        },
+        {
+          "id": "p02",
+          "text": "四、五、六。",
+          "meaning": "Four, five, six.",
+          "note": "Sì, wǔ, liù. Distinguish the tongue position in sì."
+        },
+        {
+          "id": "p03",
+          "text": "七、八、九、十。",
+          "meaning": "Seven, eight, nine, ten.",
+          "note": "Qī, bā, jiǔ, shí. Q and sh have distinct tongue positions."
+        },
+        {
+          "id": "p04",
+          "text": "十一",
+          "meaning": "Eleven",
+          "note": "Shíyī. Ten plus one."
+        },
+        {
+          "id": "p05",
+          "text": "二十",
+          "meaning": "Twenty",
+          "note": "Èrshí. Two tens."
+        },
+        {
+          "id": "p06",
+          "text": "现在几点？",
+          "meaning": "What time is it now?",
+          "note": "Xiànzài jǐ diǎn? 几 asks for a number."
+        },
+        {
+          "id": "p07",
+          "text": "现在两点。",
+          "meaning": "It is two o'clock now.",
+          "note": "Xiànzài liǎng diǎn. Use 两 before 点 here."
+        },
+        {
+          "id": "p08",
+          "text": "明天见！",
+          "meaning": "See you tomorrow!",
+          "note": "Míngtiān jiàn. 明天 means tomorrow."
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "title": "Food and drink",
+      "goal": "Order food or drinks politely",
+      "explanation": "Use 我想要 (I would like) or 我要 (I want). Mandarin uses classifiers between a number and a noun: 杯 for cups or glasses.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我想喝水。",
+          "meaning": "I would like to drink water.",
+          "note": "Wǒ xiǎng hē shuǐ. 喝 is to drink."
+        },
+        {
+          "id": "p02",
+          "text": "一杯茶，谢谢。",
+          "meaning": "A cup of tea, thank you.",
+          "note": "Yì bēi chá, xièxie. 杯 is a classifier for cups."
+        },
+        {
+          "id": "p03",
+          "text": "我要一杯咖啡。",
+          "meaning": "I would like a cup of coffee.",
+          "note": "Wǒ yào yì bēi kāfēi. 咖啡 is a loanword."
+        },
+        {
+          "id": "p04",
+          "text": "你们有牛奶吗？",
+          "meaning": "Do you have milk?",
+          "note": "Nǐmen yǒu niúnǎi ma? 你们 is plural you."
+        },
+        {
+          "id": "p05",
+          "text": "这个多少钱？",
+          "meaning": "How much is this?",
+          "note": "Zhège duōshao qián? 多少 asks how much or how many."
+        },
+        {
+          "id": "p06",
+          "text": "很好吃。",
+          "meaning": "It's very tasty.",
+          "note": "Hěn hǎochī. 好吃 literally means good to eat."
+        },
+        {
+          "id": "p07",
+          "text": "不用了，谢谢。",
+          "meaning": "No need, thank you.",
+          "note": "Bú yòng le, xièxie. 不 becomes rising before 用."
+        },
+        {
+          "id": "p08",
+          "text": "请买单。",
+          "meaning": "The bill, please.",
+          "note": "Qǐng mǎidān. 请 adds politeness."
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "Finding your way",
+      "goal": "Ask where things are and follow directions",
+      "explanation": "在哪里 asks where something is. 往 means toward; 往左/右走 tells someone to walk toward the left/right.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "请问，洗手间在哪里？",
+          "meaning": "Excuse me, where is the restroom?",
+          "note": "Qǐngwèn, xǐshǒujiān zài nǎli? 请问 politely introduces a question."
+        },
+        {
+          "id": "p02",
+          "text": "火车站在哪里？",
+          "meaning": "Where is the railway station?",
+          "note": "Huǒchēzhàn zài nǎli? 火车 means train."
+        },
+        {
+          "id": "p03",
+          "text": "往左走。",
+          "meaning": "Go left.",
+          "note": "Wǎng zuǒ zǒu. Three third tones: listen to natural connected speech."
+        },
+        {
+          "id": "p04",
+          "text": "往右走。",
+          "meaning": "Go right.",
+          "note": "Wǎng yòu zǒu. 右 has a falling tone."
+        },
+        {
+          "id": "p05",
+          "text": "一直走。",
+          "meaning": "Go straight ahead.",
+          "note": "Yìzhí zǒu. 一 changes tone before 直."
+        },
+        {
+          "id": "p06",
+          "text": "离这里很近。",
+          "meaning": "It's very close to here.",
+          "note": "Lí zhèli hěn jìn. 离 describes distance from a place."
+        },
+        {
+          "id": "p07",
+          "text": "我迷路了。",
+          "meaning": "I am lost.",
+          "note": "Wǒ mílù le. 了 indicates a changed situation."
+        },
+        {
+          "id": "p08",
+          "text": "你能帮我吗？",
+          "meaning": "Can you help me?",
+          "note": "Nǐ néng bāng wǒ ma? 能 expresses ability here."
+        }
+      ]
+    },
+    {
+      "id": "conversation",
+      "title": "Everyday conversation",
+      "goal": "Ask questions and manage misunderstandings",
+      "explanation": "不 negates many everyday present-tense verbs. 会 expresses a learned ability. Particles such as 吗 and 呢 help structure questions.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我明白了。",
+          "meaning": "I understand now.",
+          "note": "Wǒ míngbai le. 明白 means to understand."
+        },
+        {
+          "id": "p02",
+          "text": "我不明白。",
+          "meaning": "I don't understand.",
+          "note": "Wǒ bù míngbai. 不 keeps its falling tone before 明."
+        },
+        {
+          "id": "p03",
+          "text": "你会说英语吗？",
+          "meaning": "Can you speak English?",
+          "note": "Nǐ huì shuō Yīngyǔ ma? 会 means know how to."
+        },
+        {
+          "id": "p04",
+          "text": "请再说一遍。",
+          "meaning": "Please say it again.",
+          "note": "Qǐng zài shuō yí biàn. 一 rises before fourth-tone 遍."
+        },
+        {
+          "id": "p05",
+          "text": "请说慢一点儿。",
+          "meaning": "Please speak a little more slowly.",
+          "note": "Qǐng shuō màn yìdiǎnr. 慢 means slow."
+        },
+        {
+          "id": "p06",
+          "text": "这是什么意思？",
+          "meaning": "What does this mean?",
+          "note": "Zhè shì shénme yìsi? 意思 means meaning."
+        },
+        {
+          "id": "p07",
+          "text": "我喜欢学习中文。",
+          "meaning": "I like learning Chinese.",
+          "note": "Wǒ xǐhuan xuéxí Zhōngwén. 喜欢 means to like."
+        },
+        {
+          "id": "p08",
+          "text": "很高兴和你聊天。",
+          "meaning": "It was nice chatting with you.",
+          "note": "Hěn gāoxìng hé nǐ liáotiān. 聊天 means to chat."
+        }
+      ]
+    }
+  ]
+}

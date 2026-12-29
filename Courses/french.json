@@ -1,0 +1,355 @@
+{
+  "id": "fr-beginner",
+  "name": "French · Beginner",
+  "sourceLanguage": "en",
+  "targetLanguage": "fr",
+  "speechCulture": "fr-FR",
+  "description": "Everyday French, from first words to conversation.",
+  "lessons": [
+    {
+      "id": "greetings",
+      "title": "Greetings",
+      "goal": "Greet someone and be polite",
+      "explanation": "French has a formal and informal register. Use vous with strangers and tu with friends. Bonjour works throughout the day.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Bonjour",
+          "meaning": "Hello / good morning",
+          "note": "The final r is usually pronounced in French; bon has a nasal vowel."
+        },
+        {
+          "id": "p02",
+          "text": "Salut",
+          "meaning": "Hi / bye (informal)",
+          "note": "The final t is silent. Use this with friends."
+        },
+        {
+          "id": "p03",
+          "text": "Bonsoir",
+          "meaning": "Good evening",
+          "note": "Use bonsoir later in the day; compare the sound of soir with jour."
+        },
+        {
+          "id": "p04",
+          "text": "Au revoir",
+          "meaning": "Goodbye",
+          "note": "Listen for the two French r sounds."
+        },
+        {
+          "id": "p05",
+          "text": "Merci beaucoup",
+          "meaning": "Thank you very much",
+          "note": "The final p in beaucoup is silent."
+        },
+        {
+          "id": "p06",
+          "text": "S'il vous plaît",
+          "meaning": "Please (polite)",
+          "note": "Use with strangers or in shops. The final t is silent."
+        },
+        {
+          "id": "p07",
+          "text": "Excusez-moi",
+          "meaning": "Excuse me (polite)",
+          "note": "The ending -ez sounds like é; moi sounds roughly like mwa."
+        },
+        {
+          "id": "p08",
+          "text": "Comment allez-vous ?",
+          "meaning": "How are you? (polite)",
+          "note": "Listen for the liaison between comment and allez."
+        }
+      ]
+    },
+    {
+      "id": "introductions",
+      "title": "Introductions",
+      "goal": "Introduce yourself and ask names",
+      "explanation": "Je means I, and vous means you (polite or plural). French uses être for identity and nationality, and s'appeler for names.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Je m'appelle Alex.",
+          "meaning": "My name is Alex.",
+          "note": "Je has a soft zh-like consonant; appelle has a clear open vowel."
+        },
+        {
+          "id": "p02",
+          "text": "Comment vous appelez-vous ?",
+          "meaning": "What is your name? (polite)",
+          "note": "Listen to the connected sounds in vous appelez."
+        },
+        {
+          "id": "p03",
+          "text": "Enchanté.",
+          "meaning": "Nice to meet you. (masculine speaker)",
+          "note": "A feminine speaker writes enchantée; the pronunciation is the same.",
+          "acceptedAnswers": [
+            "Enchantée."
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "Je suis américain.",
+          "meaning": "I am American. (masculine speaker)",
+          "note": "A feminine speaker says américaine; the ending sounds different."
+        },
+        {
+          "id": "p05",
+          "text": "Je suis américaine.",
+          "meaning": "I am American. (feminine speaker)",
+          "note": "Notice the final consonant in américaine."
+        },
+        {
+          "id": "p06",
+          "text": "J'habite en Australie.",
+          "meaning": "I live in Australia.",
+          "note": "Je becomes j' before a vowel or silent h."
+        },
+        {
+          "id": "p07",
+          "text": "Je parle un peu français.",
+          "meaning": "I speak a little French.",
+          "note": "The c with a cedilla sounds like s; final s is silent."
+        },
+        {
+          "id": "p08",
+          "text": "Et vous ?",
+          "meaning": "And you? (polite)",
+          "note": "Et ends in a vowel sound; do not pronounce the t."
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Numbers and time",
+      "goal": "Count and ask the time",
+      "explanation": "Learn the cardinal numbers first. French uses il est to tell the time and a plural heures for most hours.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Un, deux, trois.",
+          "meaning": "One, two, three.",
+          "note": "Un is nasal; the final x of deux and s of trois are silent."
+        },
+        {
+          "id": "p02",
+          "text": "Quatre, cinq, six.",
+          "meaning": "Four, five, six.",
+          "note": "Six by itself ends in an s sound."
+        },
+        {
+          "id": "p03",
+          "text": "Sept, huit, neuf, dix.",
+          "meaning": "Seven, eight, nine, ten.",
+          "note": "Listen to each final consonant; huit and dix can change in connected speech."
+        },
+        {
+          "id": "p04",
+          "text": "Combien ?",
+          "meaning": "How much? / How many?",
+          "note": "The final vowel is nasal."
+        },
+        {
+          "id": "p05",
+          "text": "Quelle heure est-il ?",
+          "meaning": "What time is it?",
+          "note": "The h of heure is silent."
+        },
+        {
+          "id": "p06",
+          "text": "Il est trois heures.",
+          "meaning": "It is three o'clock.",
+          "note": "A liaison links trois and heures."
+        },
+        {
+          "id": "p07",
+          "text": "Aujourd'hui",
+          "meaning": "Today",
+          "note": "The French u in aujourd'hui is not the English oo sound."
+        },
+        {
+          "id": "p08",
+          "text": "À demain !",
+          "meaning": "See you tomorrow!",
+          "note": "Demain ends with a nasal vowel."
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "title": "At a café",
+      "goal": "Order a drink and ask for the bill",
+      "explanation": "Je voudrais is a polite way to say I would like. Nouns have grammatical gender; un café but une tasse. Learn nouns with their articles.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Un café, s'il vous plaît.",
+          "meaning": "A coffee, please.",
+          "note": "The final vowel in café is é."
+        },
+        {
+          "id": "p02",
+          "text": "Je voudrais un thé.",
+          "meaning": "I would like a tea.",
+          "note": "The final s of voudrais is normally silent."
+        },
+        {
+          "id": "p03",
+          "text": "Une tasse de thé.",
+          "meaning": "A cup of tea.",
+          "note": "Une has a rounded French u sound."
+        },
+        {
+          "id": "p04",
+          "text": "De l'eau, s'il vous plaît.",
+          "meaning": "Some water, please.",
+          "note": "Eau has an o sound."
+        },
+        {
+          "id": "p05",
+          "text": "Vous avez du lait ?",
+          "meaning": "Do you have milk?",
+          "note": "Du is used here for an unspecified quantity of a masculine noun."
+        },
+        {
+          "id": "p06",
+          "text": "C'est délicieux.",
+          "meaning": "It's delicious.",
+          "note": "The final x is silent."
+        },
+        {
+          "id": "p07",
+          "text": "Combien ça coûte ?",
+          "meaning": "How much does it cost?",
+          "note": "Ça is a common informal subject meaning this/that."
+        },
+        {
+          "id": "p08",
+          "text": "L'addition, s'il vous plaît.",
+          "meaning": "The bill, please.",
+          "note": "The article la becomes l' before a vowel."
+        }
+      ]
+    },
+    {
+      "id": "directions",
+      "title": "Finding your way",
+      "goal": "Ask for and understand directions",
+      "explanation": "Où asks where. Est and se trouve are useful ways to ask where a place is. Practice listening to short instructions.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Où sont les toilettes ?",
+          "meaning": "Where are the toilets?",
+          "note": "Où is pronounced like oo; the accent distinguishes it from ou (or)."
+        },
+        {
+          "id": "p02",
+          "text": "Où est la gare ?",
+          "meaning": "Where is the railway station?",
+          "note": "La gare is feminine."
+        },
+        {
+          "id": "p03",
+          "text": "À gauche.",
+          "meaning": "To the left.",
+          "note": "Gauche begins with a hard g."
+        },
+        {
+          "id": "p04",
+          "text": "À droite.",
+          "meaning": "To the right.",
+          "note": "Droite has the oi sound, roughly wa."
+        },
+        {
+          "id": "p05",
+          "text": "Tout droit.",
+          "meaning": "Straight ahead.",
+          "note": "The final t of droit is silent."
+        },
+        {
+          "id": "p06",
+          "text": "C'est près d'ici.",
+          "meaning": "It's near here.",
+          "note": "D'ici is de + ici."
+        },
+        {
+          "id": "p07",
+          "text": "Je suis perdu.",
+          "meaning": "I am lost. (masculine speaker)",
+          "note": "Feminine spelling: perdue; pronunciation is the same.",
+          "acceptedAnswers": [
+            "Je suis perdue."
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "Pouvez-vous m'aider ?",
+          "meaning": "Can you help me? (polite)",
+          "note": "The -er of aider sounds like é."
+        }
+      ]
+    },
+    {
+      "id": "conversation",
+      "title": "Everyday conversation",
+      "goal": "Build simple sentences and ask for clarification",
+      "explanation": "Use ne…pas around a conjugated verb for formal negation. Je comprends and je parle show two different verb families.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Je comprends.",
+          "meaning": "I understand.",
+          "note": "The final ds are silent; prends has a nasal vowel."
+        },
+        {
+          "id": "p02",
+          "text": "Je ne comprends pas.",
+          "meaning": "I don't understand.",
+          "note": "In casual speech ne is often omitted, but learn the complete form first.",
+          "acceptedAnswers": [
+            "Je comprends pas."
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "Parlez-vous anglais ?",
+          "meaning": "Do you speak English? (polite)",
+          "note": "Use verb-subject inversion for a polite question."
+        },
+        {
+          "id": "p04",
+          "text": "Pouvez-vous répéter ?",
+          "meaning": "Can you repeat? (polite)",
+          "note": "Both é sounds are clear and distinct."
+        },
+        {
+          "id": "p05",
+          "text": "Plus lentement, s'il vous plaît.",
+          "meaning": "More slowly, please.",
+          "note": "Lentement ends with a nasal vowel."
+        },
+        {
+          "id": "p06",
+          "text": "Qu'est-ce que c'est ?",
+          "meaning": "What is it?",
+          "note": "This common question is best practiced as one connected phrase."
+        },
+        {
+          "id": "p07",
+          "text": "J'aime apprendre le français.",
+          "meaning": "I like learning French.",
+          "note": "Aimer takes an infinitive here: apprendre."
+        },
+        {
+          "id": "p08",
+          "text": "À bientôt !",
+          "meaning": "See you soon!",
+          "note": "Listen for the nasal sound in bien."
+        }
+      ]
+    }
+  ]
+}
