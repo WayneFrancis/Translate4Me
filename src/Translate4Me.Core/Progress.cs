@@ -5,10 +5,17 @@ namespace Translate4Me.Core;
 public sealed class LearningProgress
 {
     public string? LastCourseId { get; set; }
+    public Dictionary<string, SpeechPreference> SpeechPreferences { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public SpeechPreference ForSpeech(string culture)
+    {
+        // Avoid mutating settings merely by viewing an unconfigured language.
+        return SpeechPreferences.TryGetValue(culture, out var preference) ? preference : new();
+    }
     public Dictionary<string, CourseProgress> Courses { get; set; } = new(StringComparer.Ordinal);
     public CourseProgress ForCourse(string id)
     {
         if (!Courses.TryGetValue(id, out var progress)) Courses[id] = progress = new();
+        foreach (var preference in progress.SpeechPreferences.Values) preference.Validate();
         return progress;
     }
 }
@@ -16,6 +23,16 @@ public sealed class CourseProgress
 {
     public string? LastLessonId { get; set; }
     public string? LastPhraseId { get; set; }
+    public Dictionary<string, Dictionary<string, ReviewEntry>> Reviews { get; set; } = new(StringComparer.Ordinal);
+    public ReviewEntry? FindReview(string lessonId, string phraseId) =>
+        Reviews.TryGetValue(lessonId, out var entries) && entries.TryGetValue(phraseId, out var entry) ? entry : null;
+    public ReviewEntry GetOrCreateReview(string lessonId, string phraseId)
+    {
+        if (!Reviews.TryGetValue(lessonId, out var entries)) Reviews[lessonId] = entries = new(StringComparer.Ordinal);
+        if (!entries.TryGetValue(phraseId, out var entry)) entries[phraseId] = entry = new();
+        return entry;
+    }
+
     public Dictionary<string, HashSet<string>> Completed { get; set; } = new(StringComparer.Ordinal);
     public bool IsComplete(string lessonId, string phraseId) => Completed.TryGetValue(lessonId, out var ids) && ids.Contains(phraseId);
     public void Mark(string lessonId, string phraseId)
@@ -33,9 +50,14 @@ public sealed class ProgressStore(string path)
         if (!File.Exists(path)) return new();
         var progress = JsonSerializer.Deserialize<LearningProgress>(File.ReadAllText(path))
             ?? throw new InvalidDataException("Progress file is empty.");
-        if (progress.Courses is null || progress.Courses.Values.Any(c => c is null || c.Completed is null ||
-            c.Completed.Values.Any(v => v is null)))
+        if (progress.Courses is null || progress.SpeechPreferences is null ||
+            progress.Courses.Values.Any(c => c is null || c.Completed is null || c.Reviews is null ||
+                c.Completed.Values.Any(v => v is null) || c.Reviews.Values.Any(entries => entries is null ||
+                    entries.Values.Any(e => e is null || e.Streak < 0 || e.Attempts < 0 ||
+                        e.Correct < 0 || e.Correct > e.Attempts || e.Streak > 6))) ||
+            progress.SpeechPreferences.Values.Any(p => p is null))
             throw new InvalidDataException("Invalid progress data.");
+        foreach (var preference in progress.SpeechPreferences.Values) preference.Validate();
         return progress;
     }
 

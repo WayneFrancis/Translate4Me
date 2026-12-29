@@ -14,6 +14,14 @@ A Windows desktop language-learning and translation studio. Start with a structu
 
 These are introductory lessons, not complete CEFR-level courses or assessments of fluency.
 
+## Phase 2A — Practice and voices
+
+- **Practice:** select a lesson or due review, then choose listening, reading (target → English), or English → target multiple choice. Listening hides the text until answering or revealing. Skip does not record a grade. Review results do not change the Learn tab's existing learned markers.
+- **Spaced review:** former learned phrases are due immediately. Correct due questions advance through 1, 3, 7, 14, 30 and 60 days; a missed or revealed answer is due in 10 minutes. Correct early practice does not postpone the due date. A session is a snapshot; starting a new due-review session recalculates the due queue.
+- **Voice settings:** automatic, specific installed voice, male, female, and random selection with independent normal/slow speeds per language; test playback, see compatible voices and refresh after installing new ones. Random avoids consecutive identical voices if possible. Some natural Narrator voices are not exposed by the desktop speech API. A missing requested voice is reported rather than substituted silently.
+- Existing Phase 1 progress is compatible. Voice settings and review records are stored alongside existing progress.
+
+
 ## Requirements
 
 - Windows 11, Visual Studio 2026 with the .NET desktop development workload, or the .NET 10 SDK.
@@ -44,8 +52,8 @@ dotnet run --project tests/Translate4Me.WindowsSmokeTests -c Release --no-build
 - **Translate4Me.Core** contains course records, course validation, progress storage, written answer matching and Google URL construction. It has no Windows dependency.
 - **Translate4Me.App** contains the WinForms interface, WebView2 navigation and Windows speech service.
 - **Courses** contains UTF-8 JSON course definitions, copied alongside the executable. Additional course files are discovered at startup. Stable course, lesson and phrase IDs preserve progress between revisions. A new course must use valid speech culture and Google language codes, and English meanings for the Phase 1 learning workflow.
-- **Translate4Me.SmokeTests** tests course content, Unicode/answer matching, translation URL encoding, and progress round trips.
-- **Translate4Me.WindowsSmokeTests** constructs and shows the actual Windows form, checks initialized language and course controls, switches courses and verifies resume with isolated temporary progress. It does not require Google Translate, a microphone or installed speech voices.
+- **Translate4Me.SmokeTests** tests course content, Unicode/answer matching, translation URL encoding, legacy progress migration, spaced review, question generation, voice selection, and progress round trips.
+- **Translate4Me.WindowsSmokeTests** constructs and shows the actual Windows form, checks initialized language and course controls, switches courses, exercises listening/reading review, verifies voice settings and resume with isolated temporary progress. It does not require Google Translate, a microphone or installed speech voices.
 
 If startup fails, the error dialog includes the location of `startup-error.log` with the exception and stack trace.
 
@@ -54,7 +62,7 @@ Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses
 ## Planned phases
 
 1. **Phase 1**: validate the starter course, listening, translation and progress in actual Windows/Google sessions.
-2. **Phase 2**: richer course sequencing, grammar explanations, listening-comprehension exercises, flashcards, spaced review scheduling, bookmarks and lesson editor/import.
+2. **Phase 2**: Phase 2A adds listening/translation multiple choice, spaced review and voice settings. Next: richer course sequencing, grammar explanations, flashcards, lesson assessments, bookmarks and lesson editor/import.
 3. **Phase 3**: pronunciation practice, microphone opt-in, playback/record comparison, explicit selection of accent/dialect and reliable speech recognition. Evaluate a provider that offers phoneme-level pronunciation assessment, timing and feedback; do not substitute mere transcription similarity for pronunciation accuracy. Assess Mandarin tones and French phonemes with language-specific support. Prefer an optional local or properly authenticated cloud provider with a clear privacy/cost model.
 4. **Phase 4**: translation integration through a supported API if native translation output and direct high-quality Google speech become necessary. Google Translate's public website has no stable application API for invoking its page controls; Google Cloud Translation and Text-to-Speech are separate supported services with authentication and usage costs.
 

@@ -46,6 +46,55 @@ internal static class Program
                 Find<Button>(form, "MarkLearned").PerformClick();
                 Application.DoEvents();
                 Require(phrase.Text == "您好", "Mark learned did not advance to the second phrase.");
+                // Existing learned Mandarin phrase should be immediately due.
+                tabs.SelectedIndex = 2;
+                Application.DoEvents();
+                Require(tabs.SelectedTab?.Text == "Practice", "Practice tab missing.");
+                Find<ComboBox>(form, "PracticeScope").SelectedIndex = 1;
+                Find<Button>(form, "StartPractice").PerformClick();
+                Application.DoEvents();
+                var prompt = Find<Label>(form, "PracticePrompt");
+                var choices = Find<ListBox>(form, "PracticeChoices");
+                Require(choices.Items.Count == 4 && !prompt.Text.Contains("你好") && !prompt.Text.Contains("Hello"),
+                    "Listening question was missing or revealed its answer.");
+                var correctIndex = choices.Items.IndexOf("Hello");
+                Require(correctIndex >= 0, "Correct listening option was absent.");
+                choices.SelectedIndex = correctIndex;
+                Find<Button>(form, "PracticeSubmit").PerformClick();
+                Application.DoEvents();
+                Require(prompt.Text.Contains("你好") && Find<Label>(form, "PracticeFeedback").Text.StartsWith("Correct"),
+                    "Correct listening answer did not reveal feedback.");
+                Find<Button>(form, "PracticeNext").PerformClick();
+                Application.DoEvents();
+                Require(prompt.Text == "Session complete", "Due review did not complete.");
+                Find<Button>(form, "StartPractice").PerformClick();
+                Application.DoEvents();
+                Require(prompt.Text == "You're up to date!", "Reviewed phrase remained due.");
+
+                // Extra practice does not alter the Learn workspace's resume location.
+                Find<ComboBox>(form, "PracticeScope").SelectedIndex = 0;
+                Find<ComboBox>(form, "PracticeKind").SelectedIndex = 1;
+                Find<Button>(form, "StartPractice").PerformClick();
+                Application.DoEvents();
+                Require(choices.Items.Count == 4, "Reading practice was not created.");
+                Find<Button>(form, "PracticeReveal").PerformClick();
+                Application.DoEvents();
+                Require(Find<Label>(form, "PracticeFeedback").Text.StartsWith("Answer revealed"), "Reveal was not recorded.");
+                // Open voice settings and change preferences without invoking a physical audio device.
+                tabs.SelectedIndex = 3;
+                Application.DoEvents();
+                Require(Find<ComboBox>(form, "VoiceMode").Items.Count == 5, "Voice settings modes missing.");
+                Find<ComboBox>(form, "VoiceMode").SelectedIndex = 4;
+                Find<NumericUpDown>(form, "NormalRate").Value = 2;
+                Find<NumericUpDown>(form, "SlowRate").Value = -5;
+                Application.DoEvents();
+                var data = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load();
+                Require(data.ForSpeech("zh-CN").Mode == VoiceMode.Random &&
+                    data.ForSpeech("zh-CN").NormalRate == 2 && data.ForSpeech("zh-CN").SlowRate == -5,
+                    "Voice settings did not save by language.");
+                Require(data.ForSpeech("fr-FR").Mode == VoiceMode.Automatic, "Mandarin settings leaked to French.");
+                Require(data.ForCourse("zh-mandarin-beginner").FindReview("greetings", "p01") is { Correct: >= 1 },
+                    "Review result did not persist.");
                 form.Close();
             }
 
@@ -56,10 +105,14 @@ internal static class Program
                 Require(Find<ComboBox>(restored, "CoursePicker").SelectedItem is Course { Id: "zh-mandarin-beginner" },
                     "Last selected course did not restore.");
                 Require(Find<Label>(restored, "PhraseText").Text == "您好", "Last selected phrase did not restore.");
+                Find<TabControl>(restored, "WorkspaceTabs").SelectedIndex = 3;
+                Application.DoEvents();
+                Require(Find<ComboBox>(restored, "VoiceMode").SelectedIndex == 4 &&
+                    Find<NumericUpDown>(restored, "SlowRate").Value == -5, "Voice preferences did not restore.");
                 restored.Close();
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, listening and reading practice, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)

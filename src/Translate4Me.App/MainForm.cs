@@ -4,7 +4,7 @@ using Translate4Me.Core;
 
 namespace Translate4Me.App;
 
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
     private static readonly Color Ink = Color.FromArgb(28, 41, 54);
     private static readonly Color Muted = Color.FromArgb(95, 112, 128);
@@ -111,13 +111,15 @@ internal sealed class MainForm : Form
         header.Controls.Add(LabelOf("Translate4Me", 20, Color.White, true), 0, 0);
         header.Controls.Add(LabelOf("Language studio  •  Learn, listen and translate", 10, Color.FromArgb(179, 211, 213)), 0, 1);
         root.Controls.Add(header, 0, 0);
-        _tabs.TabPages.AddRange([_learnTab, _translateTab]);
+        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab]);
         root.Controls.Add(_tabs, 0, 1);
         _status.Padding = new Padding(18, 0, 0, 0);
         root.Controls.Add(_status, 0, 2);
         Controls.Add(root);
         BuildLearn();
         BuildTranslate();
+        BuildPractice();
+        BuildVoices();
     }
 
     private void BuildLearn()
@@ -260,6 +262,12 @@ internal sealed class MainForm : Form
 
     private void BindEvents()
     {
+        _tabs.SelectedIndexChanged += (_, _) =>
+        {
+            StopSpeech();
+            if (_tabs.SelectedTab == _practiceTab) UpdatePracticeSummary();
+            if (_tabs.SelectedTab == _voiceTab) ShowVoiceSettingsForCourse();
+        };
         _coursePicker.SelectedIndexChanged += (_, _) => SwitchCourse();
         _lessonList.SelectedIndexChanged += (_, _) =>
         {
@@ -332,6 +340,7 @@ internal sealed class MainForm : Form
         _quiz = false;
         _revealed = false;
         RenderPhrase();
+        ResetPracticeSession();
     }
 
     private void RenderPhrase()
@@ -381,6 +390,7 @@ internal sealed class MainForm : Form
         RefreshLessonList(_lessonList.SelectedIndex);
         _bar.Value = CourseProgress.Count(_lesson);
         SaveProgress();
+        UpdatePracticeSummary();
     }
 
     private void CheckAnswer()
@@ -399,15 +409,14 @@ internal sealed class MainForm : Form
 
     private void Speak(bool slow)
     {
-        try { _status.Text = _speech.Play(Phrase.Text, _course.SpeechCulture, slow); }
-        catch (Exception ex) { _status.Text = "Windows playback unavailable: " + ex.Message; }
+        PlaySpeech(Phrase.Text, _course.SpeechCulture, slow);
     }
     private void StopSpeech() { try { _speech.Stop(); } catch { /* Optional playback may not be available. */ } }
-    private void SaveProgress()
+    private bool SaveProgress()
     {
-        if (!_progressWritable) return;
-        try { _store.Save(_progress); }
-        catch (Exception ex) { _status.Text = "Progress not saved: " + ex.Message; }
+        if (!_progressWritable) return false;
+        try { _store.Save(_progress); return true; }
+        catch (Exception ex) { _status.Text = "Progress not saved: " + ex.Message; return false; }
     }
 
     private Uri CurrentTranslationUrl() =>

@@ -1,26 +1,45 @@
-using System.Globalization;
 using System.Speech.Synthesis;
+using Translate4Me.Core;
 
 namespace Translate4Me.App;
 
 internal sealed class WindowsSpeech : IDisposable
 {
     private SpeechSynthesizer? _synth;
-    public string Play(string text, string culture, bool slow)
+    private string? _lastVoice;
+    private SpeechSynthesizer Synth => _synth ??= new SpeechSynthesizer();
+
+    public IReadOnlyList<VoiceDescriptor> GetVoices(bool refresh = false)
     {
-        _synth ??= new SpeechSynthesizer();
-        _synth.SpeakAsyncCancelAll();
-        var requested = CultureInfo.GetCultureInfo(culture);
-        var voices = _synth.GetInstalledVoices().Where(v => v.Enabled)
-            .Select(v => v.VoiceInfo).ToArray();
-        var voice = voices.FirstOrDefault(v => v.Culture.Name == requested.Name)
-            ?? voices.FirstOrDefault(v => v.Culture.TwoLetterISOLanguageName == requested.TwoLetterISOLanguageName);
-        if (voice is null) throw new InvalidOperationException(
-            $"No installed desktop speech voice for {requested.DisplayName}. Install a compatible Windows speech voice or use Google playback.");
-        _synth.SelectVoice(voice.Name);
-        _synth.Rate = slow ? -4 : 0;
-        _synth.SpeakAsync(text);
-        return $"Playing {voice.Name} ({voice.Culture.Name})" + (slow ? " slowly." : ".");
+        // Recreate the synthesizer on demand so voices installed while the app
+        // was running can be discovered again.
+        if (refresh)
+        {
+            Stop();
+            _synth?.Dispose();
+            _synth = null;
+        }
+        return Synth.GetInstalledVoices().Where(v => v.Enabled)
+            .Select(v => new VoiceDescriptor(v.VoiceInfo.Name, v.VoiceInfo.Culture.Name, v.VoiceInfo.Gender switch
+            {
+                VoiceGender.Male => SpeakerGender.Male,
+                VoiceGender.Female => SpeakerGender.Female,
+                VoiceGender.Neutral => SpeakerGender.Neutral,
+                _ => SpeakerGender.Unknown
+            })).ToArray();
+    }
+
+    public string Play(string text, string culture, bool slow, SpeechPreference preference)
+    {
+        var voices = GetVoices();
+        var voice = VoiceSelector.Choose(voices, culture, preference, _lastVoice);
+        Synth.SpeakAsyncCancelAll();
+        Synth.SelectVoice(voice.Name);
+        Synth.Rate = slow ? preference.SlowRate : preference.NormalRate;
+        Synth.SetOutputToDefaultAudioDevice();
+        Synth.SpeakAsync(text);
+        _lastVoice = voice.Name;
+        return $"Playing {voice.Name} ({voice.Culture}) · rate {Synth.Rate}.";
     }
     public void Stop() => _synth?.SpeakAsyncCancelAll();
     public void Dispose() => _synth?.Dispose();
