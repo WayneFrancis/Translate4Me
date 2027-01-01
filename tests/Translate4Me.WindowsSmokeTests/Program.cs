@@ -277,12 +277,22 @@ internal static class Program
                 Require(Find<Label>(restored, "PronunciationPhrase").Text == "您好" && !replay.Enabled && !analyze.Enabled &&
                     resultText.Text.Length == 0 && fakeAudio.RecordCalls == 1, "Prior clip leaked to a different phrase.");
                 record.PerformClick();
+                PumpUntil(() => stop.Enabled && fakeAudio.RecordCalls == 2, "Second recording did not start.");
                 stop.PerformClick();
-                PumpUntil(() => replay.Enabled, "Second recording did not finalize.");
+                PumpUntil(() => replay.Enabled && analyze.Enabled, "Second recording did not finalize.");
+                Application.DoEvents();
                 fakeRecognizer.Defer = true;
                 analyze.PerformClick();
-                Application.DoEvents();
-                Require(fakeRecognizer.Pending is not null && !record.Enabled, "Recognition did not enter its busy state.");
+                try
+                {
+                    PumpUntil(() => fakeRecognizer.Pending is not null && !record.Enabled, "Recognition did not enter its busy state.");
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Second recognition transition: calls={fakeRecognizer.TranscribeCalls}, " +
+                        $"pending={fakeRecognizer.Pending is not null}, record={record.Enabled}, analyze={analyze.Enabled}, " +
+                        $"visible={analyze.Visible}, stop={stop.Enabled}, status={status.Text}, result={resultText.Text}", ex);
+                }
                 restoredTabs.SelectedIndex = 0; // Cancels recognition; a result that arrives late must not be displayed.
                 fakeRecognizer.Pending!.TrySetResult(new SpeechTranscript("您好", 0));
                 restoredTabs.SelectedIndex = 5;
@@ -360,12 +370,14 @@ internal static class Program
     {
         public bool Available { get; set; } = true;
         public bool Defer { get; set; }
+        public int TranscribeCalls { get; private set; }
         public string? LastCulture { get; private set; }
         public TaskCompletionSource<SpeechTranscript>? Pending { get; private set; }
         public RecognitionAvailability Availability(string culture) => new(Available,
             Available ? "Test recognizer" : "No recognizer for " + culture);
         public Task<SpeechTranscript> TranscribeAsync(RecordedSpeech recording, string culture, CancellationToken cancellation)
         {
+            TranscribeCalls++;
             LastCulture = culture;
             if (!Defer) return Task.FromResult(new SpeechTranscript("你好", 0));
             Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
