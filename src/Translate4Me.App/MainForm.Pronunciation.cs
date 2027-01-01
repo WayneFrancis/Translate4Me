@@ -220,10 +220,13 @@ internal sealed partial class MainForm
     private void StopPronunciationOperation()
     {
         if (_pronOperation is null || _pronStopping) return;
+        var operation = _pronOperation;
         _pronStopping = true;
-        _pronOperation.Cancel();
         if (_pronShown) _pronStatus.Text = _pronOperationKind == PronunciationOperation.Recording ? "Finishing recording…" : "Stopping…";
         RefreshPronunciationButtons();
+        // A cancellation can complete a task synchronously. Update the UI first so
+        // a completed operation cannot have its final status overwritten by "Stopping".
+        operation.Cancel();
     }
 
     private bool IsCurrentPronunciation(int version) =>

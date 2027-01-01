@@ -243,6 +243,10 @@ internal static class Program
                     Find<Button>(restored, "MarkLearned").Text == "Mark learned & next" &&
                     Find<ProgressBar>(restored, "LessonProgress").Value == 0,
                     "Learn tab did not reflect unmarked state after restart.");
+                // This harness pumps DoEvents rather than running Application.Run.
+                // Explicitly install the UI synchronization context for asynchronous test continuations.
+                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+                Control.CheckForIllegalCrossThreadCalls = true;
                 // Exercise the real tab's UI state transitions without requiring an actual microphone/recognizer on CI.
                 var restoredTabs = Find<TabControl>(restored, "WorkspaceTabs");
                 restoredTabs.SelectedIndex = 5;
@@ -255,6 +259,7 @@ internal static class Program
                 var analyze = Find<Button>(restored, "PronunciationAnalyze");
                 var status = Find<Label>(restored, "PronunciationStatus");
                 var resultText = Find<TextBox>(restored, "PronunciationResult");
+                var discard = Find<Button>(restored, "PronunciationDiscard");
                 Require(record.Enabled && !replay.Enabled && !analyze.Enabled && fakeAudio.RecordCalls == 0,
                     "Pronunciation opened an input device automatically or offered actions without a clip.");
                 record.PerformClick();
@@ -308,12 +313,15 @@ internal static class Program
                 restoredTabs.SelectedIndex = 0;
                 restoredTabs.SelectedIndex = 5;
                 record.PerformClick();
+                PumpUntil(() => stop.Enabled, "Recording without a recognizer did not start.");
                 stop.PerformClick();
-                PumpUntil(() => replay.Enabled, "Record/replay failed without a recognizer.");
+                PumpUntil(() => replay.Enabled && discard.Enabled, "Record/replay failed without a recognizer.");
+                Application.DoEvents();
                 Require(!analyze.Enabled && Find<Label>(restored, "PronunciationRecognizer").Text.Contains("No recognizer"),
                     "Missing recognizer did not leave recording and playback available.");
-                Find<Button>(restored, "PronunciationDiscard").PerformClick();
-                Require(!replay.Enabled && !analyze.Enabled, "Discard retained recording.");
+                discard.PerformClick();
+                PumpUntil(() => !replay.Enabled && !analyze.Enabled && !discard.Enabled, "Discard retained recording.");
+                Require(status.Text == "Recording discarded.", "Discard did not display its final status.");
                 var afterSpeech = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
                 Require(!afterSpeech.IsComplete("greetings", "p01") &&
                     afterSpeech.FindReview("greetings", "p01")!.Attempts == saved.FindReview("greetings", "p01")!.Attempts &&
