@@ -48,7 +48,8 @@ internal sealed class LocalWhisperRecognition(string modelDirectory) : IWhisperR
         // Probe in a separate process: a bad driver must not crash or change the running recognizer.
         using var probe = WhisperWorkerProcess.Start(["--devices"]);
         var response = await probe.RequestAsync("en", [1], cancellation, TimeSpan.FromSeconds(30)).ConfigureAwait(false);
-        if (response.Error is not null) throw new InvalidOperationException(response.Error);
+        if (response.Error is not null)
+            throw new InvalidOperationException($"Vulkan device discovery failed: {response.Error} Manual Vulkan indices remain available; CPU mode also works.");
         lock (_gate) _devices = response.Devices ?? [];
         return response.Devices ?? [];
     }
@@ -220,6 +221,7 @@ internal sealed class WhisperWorkerSession : IDisposable
         {
             try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); }
             catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
             _process.Dispose();
             throw;
         }
@@ -284,6 +286,7 @@ internal sealed class WhisperWorkerSession : IDisposable
                     return JsonSerializer.Deserialize<WhisperWorkerResponse>(line[WhisperWorkerProcess.ResultPrefix.Length..])
                         ?? throw new InvalidDataException("Empty Whisper worker response.");
                 }
+                stop.ThrowIfCancellationRequested();
                 string diagnostic;
                 lock (_diagnostics) diagnostic = _tail.Trim();
                 Kill();
@@ -304,6 +307,13 @@ internal sealed class WhisperWorkerSession : IDisposable
         finally { _requests.Release(); }
     }
 
+    private static void ClosePipe(IDisposable pipe)
+    {
+        try { pipe.Dispose(); }
+        catch (IOException) { }
+        catch (InvalidOperationException) { }
+    }
+
     public void Dispose()
     {
         lock (_lifecycle)
@@ -313,9 +323,9 @@ internal sealed class WhisperWorkerSession : IDisposable
             try { _process.WaitForExit(2000); }
             catch (InvalidOperationException) { }
             _disposed = true;
-            _input.Dispose();
-            _output.Dispose();
-            _error.Dispose();
+            ClosePipe(_input);
+            ClosePipe(_output);
+            ClosePipe(_error);
             _process.Dispose();
         }
     }

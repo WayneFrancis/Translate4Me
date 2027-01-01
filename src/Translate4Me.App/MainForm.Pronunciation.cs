@@ -34,7 +34,7 @@ internal sealed partial class MainForm
     private readonly ComboBox _pronEngine = new() { Name = "PronunciationEngine", DropDownStyle = ComboBoxStyle.DropDownList, Width = 165 };
     private readonly ComboBox _pronModel = new() { Name = "WhisperModel", DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private readonly CheckBox _pronGpu = new() { Name = "WhisperGpu", Text = "GPU (Vulkan)", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
-    private readonly ComboBox _pronGpuDevice = new() { Name = "WhisperGpuDevice", DropDownStyle = ComboBoxStyle.DropDownList, Width = 245 };
+    private readonly ComboBox _pronGpuDevice = new() { Name = "WhisperGpuDevice", DropDownStyle = ComboBoxStyle.DropDownList, Width = 245, DropDownWidth = 400 };
     private readonly Button _pronDetectGpus = ButtonOf("Detect GPUs");
     private readonly CheckBox _pronKeepModel = new() { Name = "WhisperKeepLoaded", Text = "Keep loaded outside tab", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
     private readonly Button _pronRelease = ButtonOf("Release model");

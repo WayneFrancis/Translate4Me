@@ -354,6 +354,11 @@ internal static class Program
                 Require(!fakeWhisper.WorkerRunning && replay.Enabled && analyze.Enabled, "Explicit release discarded recording or kept worker.");
                 analyze.PerformClick();
                 PumpUntil(() => releaseModel.Enabled && resultText.Text.Contains("Recognized text matches"), "Worker did not reload after explicit release.");
+                model.SelectedItem = WhisperModels.Get(WhisperModel.Small);
+                Require(!fakeWhisper.WorkerRunning && replay.Enabled && analyze.Enabled, "Model change did not release worker or retain recording.");
+                model.SelectedItem = WhisperModels.Get(WhisperModel.Medium);
+                analyze.PerformClick();
+                PumpUntil(() => releaseModel.Enabled, "Worker did not reload after model change.");
                 fakeRecognizer.Available = true;
                 fakeRecognizer.Defer = false;
                 engine.SelectedIndex = 2;
