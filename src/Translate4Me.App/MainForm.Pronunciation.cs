@@ -1,4 +1,5 @@
 using System.Text;
+using System.Diagnostics;
 using Translate4Me.Core;
 
 namespace Translate4Me.App;
@@ -29,6 +30,14 @@ internal sealed partial class MainForm
         ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Paper, ForeColor = Ink, Font = new Font("Segoe UI", 11) };
     private readonly IPronunciationAudio _pronAudio;
     private readonly IPronunciationRecognizer _pronRecognition;
+    private readonly IWhisperRecognition _whisperRecognition;
+    private readonly ComboBox _pronEngine = new() { Name = "PronunciationEngine", DropDownStyle = ComboBoxStyle.DropDownList, Width = 165 };
+    private readonly ComboBox _pronModel = new() { Name = "WhisperModel", DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
+    private readonly CheckBox _pronGpu = new() { Name = "WhisperGpu", Text = "GPU (Vulkan)", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
+    private readonly NumericUpDown _pronGpuDevice = new() { Name = "WhisperGpuDevice", Minimum = 0, Maximum = 15, Width = 52, Margin = new Padding(3, 7, 3, 0) };
+    private readonly Button _pronDownload = ButtonOf("Download / repair");
+    private readonly Button _pronModelFolder = ButtonOf("Model folder");
+    private sealed record RecognitionRun(string Engine, SpeechTranscript? Transcript, string? Error, TimeSpan Elapsed);
 
     private RecordedSpeech? _pronRecording;
     private CancellationTokenSource? _pronOperation;
@@ -37,7 +46,7 @@ internal sealed partial class MainForm
     private bool _pronShown;
     private bool _pronRecognitionAvailable;
     private int _pronContextVersion;
-    private enum PronunciationOperation { Recording, Playback, Recognition }
+    private enum PronunciationOperation { Recording, Playback, Recognition, Download }
 
     private void BuildPronunciation()
     {
@@ -52,14 +61,24 @@ internal sealed partial class MainForm
         _pronDiscard.Name = "PronunciationDiscard";
         _pronPrevious.Name = "PronunciationPrevious";
         _pronNext.Name = "PronunciationNext";
+        _pronDownload.Name = "WhisperDownload";
+        _pronModelFolder.Name = "WhisperModelFolder";
+        _pronEngine.Items.AddRange(["Windows Speech", "Whisper", "Compare both"]);
+        _pronModel.Items.AddRange(WhisperModels.All.Cast<object>().ToArray());
+        var recognition = _progress.Recognition.Validated();
+        _pronEngine.SelectedIndex = (int)recognition.Engine;
+        _pronModel.SelectedItem = WhisperModels.Get(recognition.Model);
+        _pronGpu.Checked = recognition.UseGpu;
+        _pronGpuDevice.Value = recognition.GpuDevice;
 
-        var root = Grid(1, 7, Canvas);
+        var root = Grid(1, 8, Canvas);
         root.Padding = new Padding(18);
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 176));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 160));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         root.Controls.Add(_pronHeading, 0, 0);
@@ -78,8 +97,10 @@ internal sealed partial class MainForm
         root.Controls.Add(reference, 0, 1);
 
         root.Controls.Add(Flow(LabelOf("Microphone", 10, Muted), _pronMic, _pronRefresh, _pronPrivacy), 0, 2);
-        root.Controls.Add(Flow(_pronRecord, _pronStop, _pronReplay, _pronAnalyze, _pronDiscard), 0, 3);
-        root.Controls.Add(_pronStatus, 0, 4);
+        root.Controls.Add(Flow(_pronEngine, _pronModel, _pronGpu, LabelOf("Device", 10, Muted), _pronGpuDevice,
+            _pronDownload, _pronModelFolder), 0, 3);
+        root.Controls.Add(Flow(_pronRecord, _pronStop, _pronReplay, _pronAnalyze, _pronDiscard), 0, 4);
+        root.Controls.Add(_pronStatus, 0, 5);
 
         var results = Grid(1, 3, Paper);
         results.Padding = new Padding(12, 4, 12, 4);
@@ -90,12 +111,26 @@ internal sealed partial class MainForm
         _pronRecognizer.TextAlign = ContentAlignment.TopLeft;
         results.Controls.Add(_pronRecognizer, 0, 1);
         results.Controls.Add(_pronResult, 0, 2);
-        root.Controls.Add(results, 0, 5);
+        root.Controls.Add(results, 0, 6);
         root.Controls.Add(LabelOf("Recordings stay in memory and are discarded when you leave this tab or change phrase. " +
-            "Recognition compares text only; it cannot grade your accent, individual sounds or Mandarin tones.", 10, Muted), 0, 6);
+            "Recognition compares text only; it cannot grade your accent, individual sounds or Mandarin tones.", 10, Muted), 0, 7);
         _pronTab.Controls.Add(root);
 
         _pronMic.SelectedIndexChanged += (_, _) => RefreshPronunciationButtons();
+        _pronEngine.SelectedIndexChanged += (_, _) => RecognitionSettingsChanged();
+        _pronModel.SelectedIndexChanged += (_, _) => RecognitionSettingsChanged();
+        _pronGpu.CheckedChanged += (_, _) => RecognitionSettingsChanged();
+        _pronGpuDevice.ValueChanged += (_, _) => RecognitionSettingsChanged();
+        _pronDownload.Click += async (_, _) => await DownloadWhisperModel();
+        _pronModelFolder.Click += (_, _) =>
+        {
+            try
+            {
+                Directory.CreateDirectory(_whisperRecognition.ModelDirectory);
+                Process.Start(new ProcessStartInfo(_whisperRecognition.ModelDirectory) { UseShellExecute = true });
+            }
+            catch (Exception ex) { _pronStatus.Text = "Could not open model folder: " + ex.Message; }
+        };
         _pronRefresh.Click += (_, _) => RefreshPronunciationDevices();
         _pronPrivacy.Click += (_, _) =>
         {
@@ -170,11 +205,57 @@ internal sealed partial class MainForm
         RefreshPronunciationButtons();
     }
 
+    private RecognitionPreferences CurrentRecognition => new RecognitionPreferences
+    {
+        Engine = (RecognitionEngine)Math.Max(0, _pronEngine.SelectedIndex),
+        Model = (_pronModel.SelectedItem as WhisperModelSpec)?.Model ?? WhisperModel.Medium,
+        UseGpu = _pronGpu.Checked,
+        GpuDevice = (int)_pronGpuDevice.Value
+    }.Validated();
+
+    private void RecognitionSettingsChanged()
+    {
+        if (!_pronShown || _pronOperation is not null) return;
+        _progress.Recognition = CurrentRecognition;
+        SaveProgress();
+        _pronResult.Clear(); // Keep the same recorded clip for another engine/model.
+        RefreshRecognizer();
+        RefreshPronunciationButtons();
+    }
+
     private void RefreshRecognizer()
     {
-        var availability = _pronRecognition.Availability(_course.SpeechCulture);
-        _pronRecognitionAvailable = availability.Available;
-        _pronRecognizer.Text = availability.Message;
+        var settings = CurrentRecognition;
+        var windows = settings.Engine != RecognitionEngine.Whisper ? _pronRecognition.Availability(_course.SpeechCulture) : null;
+        var whisper = settings.Engine != RecognitionEngine.Windows ? _whisperRecognition.Availability(settings.Model) : null;
+        _pronRecognitionAvailable = settings.Engine switch
+        {
+            RecognitionEngine.Windows => windows!.Available,
+            RecognitionEngine.Whisper => whisper!.Available,
+            _ => windows!.Available && whisper!.Available
+        };
+        _pronRecognizer.Text = string.Join(Environment.NewLine, new[] { windows?.Message, whisper?.Message }.Where(x => x is not null));
+    }
+
+    private Task DownloadWhisperModel()
+    {
+        if (_pronOperation is not null || _pronModel.SelectedItem is not WhisperModelSpec spec) return Task.CompletedTask;
+        var version = _pronContextVersion;
+        return RunPronunciationOperation(PronunciationOperation.Download, $"Downloading Whisper {spec.Name} ({spec.Bytes / 1e9:0.00} GB)…", async stop =>
+        {
+            await _whisperRecognition.DownloadAsync(spec.Model, (received, total) =>
+                OnPronunciationUiAsync(() =>
+                {
+                    if (IsCurrentPronunciation(version) && !stop.IsCancellationRequested)
+                        _pronStatus.Text = received == total ? "Verifying downloaded model…" :
+                            $"Downloading {spec.Name}: {received / 1e6:0} / {total / 1e6:0} MB ({100.0 * received / total:0}%).";
+                }), stop).ConfigureAwait(false);
+            return true;
+        }, (_, _) =>
+        {
+            RefreshRecognizer();
+            _pronStatus.Text = $"Whisper {spec.Name} downloaded and verified. You can check the same recording.";
+        });
     }
 
     private void RefreshPronunciationButtons()
@@ -187,6 +268,7 @@ internal sealed partial class MainForm
         {
             PronunciationOperation.Recording => "Stop recording",
             PronunciationOperation.Playback => "Stop playback",
+            PronunciationOperation.Download => "Cancel download",
             _ => "Cancel check"
         };
         _pronReplay.Enabled = idle && hasRecording;
@@ -196,6 +278,11 @@ internal sealed partial class MainForm
         _pronStopReference.Enabled = idle;
         _pronMic.Enabled = _pronRefresh.Enabled = idle;
         _pronPrivacy.Enabled = idle;
+        _pronEngine.Enabled = idle;
+        var whisperSelected = CurrentRecognition.Engine != RecognitionEngine.Windows;
+        _pronModel.Enabled = _pronGpu.Enabled = _pronDownload.Enabled = idle && whisperSelected;
+        _pronGpuDevice.Enabled = idle && whisperSelected && _pronGpu.Checked;
+        _pronModelFolder.Enabled = idle;
         _pronPrevious.Enabled = idle && _index > 0;
         _pronNext.Enabled = idle && _lesson is not null &&
             (_index < _lesson.Phrases.Count - 1 || _lessonList.SelectedIndex < _course.Lessons.Count - 1);
@@ -288,6 +375,7 @@ internal sealed partial class MainForm
             {
                 _pronOperation = null;
                 _pronStopping = false;
+                if (_pronShown && kind == PronunciationOperation.Download) RefreshRecognizer();
                 RefreshPronunciationButtons();
             }
         }).ConfigureAwait(false);
@@ -324,18 +412,55 @@ internal sealed partial class MainForm
         if (sample is null || !_pronRecognitionAvailable || _pronOperation is not null) return Task.CompletedTask;
         var expected = Phrase;
         var culture = _course.SpeechCulture;
+        var settings = CurrentRecognition;
         _pronResult.Clear();
-        return RunPronunciationOperation(PronunciationOperation.Recognition, "Checking recording with local Windows speech recognition…",
-            stop => _pronRecognition.TranscribeAsync(sample, culture, stop), (transcript, stop) =>
+        return RunPronunciationOperation(PronunciationOperation.Recognition,
+            settings.Engine == RecognitionEngine.Compare ? "Checking the same recording with both local recognizers…" :
+            $"Checking recording with {settings.Engine}… (Whisper may take time to load its model.)",
+            async stop =>
+            {
+                var jobs = new List<Task<RecognitionRun>>();
+                if (settings.Engine != RecognitionEngine.Whisper)
+                    jobs.Add(CheckEngineAsync("Windows Speech", () => _pronRecognition.TranscribeAsync(sample, culture, stop), stop));
+                if (settings.Engine != RecognitionEngine.Windows)
+                    jobs.Add(CheckEngineAsync($"Whisper {WhisperModels.Get(settings.Model).Name}",
+                        () => _whisperRecognition.TranscribeAsync(sample, culture, settings, stop), stop));
+                return await Task.WhenAll(jobs).ConfigureAwait(false);
+            }, (runs, stop) =>
             {
                 if (stop.IsCancellationRequested)
                 {
                     _pronStatus.Text = "Recognition cancelled.";
                     return;
                 }
-                _pronResult.Text = DescribeTranscript(expected, transcript, culture);
-                _pronStatus.Text = "Recognition check complete. This is not a pronunciation score.";
+                _pronResult.Text = string.Join(Environment.NewLine + Environment.NewLine,
+                    runs.Select(run => DescribeRun(expected, run, culture)));
+                _pronStatus.Text = runs.All(run => run.Error is not null)
+                    ? "Recognition failed. See engine details; your recording is retained."
+                    : "Recognition check complete. This is not a pronunciation score.";
             });
+    }
+
+    private static async Task<RecognitionRun> CheckEngineAsync(string name, Func<Task<SpeechTranscript>> recognize, CancellationToken stop)
+    {
+        var timer = Stopwatch.StartNew();
+        try
+        {
+            var transcript = await recognize().ConfigureAwait(false);
+            stop.ThrowIfCancellationRequested();
+            return new(name, transcript, null, timer.Elapsed);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { throw; }
+        catch (Exception ex) { return new(name, null, ex.Message, timer.Elapsed); }
+    }
+
+    private static string DescribeRun(Phrase expected, RecognitionRun run, string culture)
+    {
+        var heading = $"=== {run.Engine} · {run.Elapsed.TotalSeconds:0.0}s ===" + Environment.NewLine;
+        if (run.Error is not null) return heading + "Recognition unavailable: " + run.Error;
+        var transcript = run.Transcript!;
+        return heading + (string.IsNullOrWhiteSpace(transcript.Detail) ? "" : transcript.Detail + Environment.NewLine) +
+            DescribeTranscript(expected, transcript, culture);
     }
 
     internal static string DescribeTranscript(Phrase expected, SpeechTranscript transcript, string culture)
@@ -343,7 +468,7 @@ internal sealed partial class MainForm
         if (string.IsNullOrWhiteSpace(transcript.Text))
             return $"Expected: {expected.Text}\r\nRecognized: (no words recognized)\r\n\r\n" +
                 "Listen to your recording. Check microphone level, reduce background noise and try the phrase again. " +
-                "The Windows recognizer can also fail on clearly spoken short phrases.";
+                "Either recognizer can miss or hallucinate words, especially on very short or quiet clips.";
         var comparison = TranscriptComparer.Compare(expected, transcript.Text, culture);
         var text = new StringBuilder();
         text.AppendLine("Expected: " + comparison.ExpectedText);
@@ -361,7 +486,7 @@ internal sealed partial class MainForm
                     TranscriptDifference.Missing => $"• Not recognized: “{difference.Expected}”.",
                     _ => $"• Extra recognized text: “{difference.Recognized}”."
                 });
-            text.AppendLine("Listen to the slow reference, repeat the highlighted words or characters, then record again. " +
+            text.AppendLine("Replay your recording and compare the reference. Check whether the difference is repeatable before changing your pronunciation. " +
                 "Recognition can confuse homophones and spellings even when the speech is clear.");
         }
         if (transcript.RejectedSegments > 0)

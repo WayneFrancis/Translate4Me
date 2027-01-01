@@ -61,7 +61,7 @@ internal sealed partial class MainForm : Form
     private CourseProgress CourseProgress => _progress.ForCourse(_course.Id);
 
     public MainForm(string? dataDirectory = null, IPronunciationAudio? pronunciationAudio = null,
-        IPronunciationRecognizer? pronunciationRecognizer = null)
+        IPronunciationRecognizer? pronunciationRecognizer = null, IWhisperRecognition? whisperRecognition = null)
     {
         _pronAudio = pronunciationAudio ?? new WindowsPronunciationAudio();
         _pronRecognition = pronunciationRecognizer ?? new WindowsPronunciationRecognizer();
@@ -83,6 +83,7 @@ internal sealed partial class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         var userDir = dataDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Translate4Me");
+        _whisperRecognition = whisperRecognition ?? new LocalWhisperRecognition(Path.Combine(userDir, "WhisperModels"));
         _store = new ProgressStore(Path.Combine(userDir, "progress.json"));
         try { _progress = _store.Load(); }
         catch (Exception ex)

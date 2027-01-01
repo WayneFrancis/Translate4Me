@@ -116,3 +116,20 @@ Core tests cover transcript alignment, punctuation/case, accents, Mandarin chara
 ### Remaining
 
 Real phoneme-level and Mandarin lexical tone feedback, alternative local recognition backend for unsupported desktop engines, richer course curriculum and conversational pronunciation practice.
+
+## Phase 3B — Local Whisper recognition and engine comparison
+
+User reported Windows speech badly misrecognizing Bonjour and longer French speech, while Google Translate on his Pixel 6 recognized Bonjour. Phase 3B adds Whisper.net 1.9.6 with Vulkan/CPU runtimes. The model and engine are explicit choices; Windows Speech remains the backwards-compatible default. Medium multilingual is the recommended model (1.53 GB); Base, Small and Large v3 are also offered. Downloads are explicit, streamed, size- and SHA-256-verified from pinned whisper.cpp artifacts. A failure/cancellation cannot replace an existing verified model. Models are cached under the application's local data directory, not in source or progress; no speech is transmitted over the internet. Recognition preferences persist in the existing JSON via additive settings.
+
+Whisper runs in an isolated copy of the app's executable in worker mode with a bounded in-memory WAV pipe and isolated runtime selection. Force CPU by unchecking GPU; GPU mode prefers Vulkan with CPU fallback/retry and permits device index selection. The native runtime is loaded per worker; errors/crashes/timeouts are returned to the UI without losing the recording, and cancellation kills the worker. GPU index is the Vulkan device index, not guaranteed to equal Windows Task Manager's numbering. Automatic GPU selection does not prove actual GPU execution.
+
+Compare both uses the very same clip with Windows and Whisper and shows separate transcripts, runtime detail and elapsed time. Both are unprompted, with a specified recognition language, no expected-phrase bias, no translation mode, no score, and no change to learning history. Even Whisper can hallucinate or miss short utterances; a matching transcript does not establish accurate phonemes or tones.
+
+### Phase 3B manual acceptance
+
+- [ ] Update, open Pronunciation, select Whisper and Medium, Download / repair, wait for verification. Confirm cancellation and retry work; no model is downloaded until explicitly requested.
+- [ ] Record Bonjour and check with Whisper. Inspect recognized text and replay the same clip. Try Compare both if Windows recognizer is installed; both results should be labelled separately.
+- [ ] Change model to Small or Base, if desired, and try a second download. Try GPU and CPU separately, and select another Vulkan device index if needed. Watch Task Manager for actual GPU execution; errors or CPU retries should be visible.
+- [ ] Speak alternative phrases and silence; do not trust correct transcript as a pronunciation grade. Compare French and Mandarin.
+- [ ] Cancel check, change phrase or leave the tab; stale results must not follow. Check that changing engine/model keeps the clip but navigating/discarding clears it.
+- [ ] Restart and confirm selected recognition settings and prior progress are retained. Actual native model inference/GPU, full download and device compatibility require manual verification on the user's machine.

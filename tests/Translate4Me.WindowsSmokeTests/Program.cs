@@ -218,9 +218,11 @@ internal static class Program
             Require(MainForm.DescribeTranscript(new("p", "Bonjour", "Hello", ""), new("Bonsoir", 1), "fr-FR")
                 .Contains("not detected pronunciation errors"), "Mismatched transcript claimed pronunciation errors.");
 
+            TestWhisperInfrastructure(dataDirectory);
             var fakeAudio = new FakeAudio();
             var fakeRecognizer = new FakeRecognizer();
-            using (var restored = new MainForm(dataDirectory, fakeAudio, fakeRecognizer))
+            var fakeWhisper = new FakeWhisper(dataDirectory);
+            using (var restored = new MainForm(dataDirectory, fakeAudio, fakeRecognizer, fakeWhisper))
             {
                 restored.Show();
                 Application.DoEvents();
@@ -318,6 +320,40 @@ internal static class Program
                 Application.DoEvents();
                 Require(!analyze.Enabled && Find<Label>(restored, "PronunciationRecognizer").Text.Contains("No recognizer"),
                     "Missing recognizer did not leave recording and playback available.");
+                // Switch engine without losing the recording. Download through an injected model service.
+                var engine = Find<ComboBox>(restored, "PronunciationEngine");
+                var model = Find<ComboBox>(restored, "WhisperModel");
+                var download = Find<Button>(restored, "WhisperDownload");
+                engine.SelectedIndex = 1;
+                Application.DoEvents();
+                Require(replay.Enabled && !analyze.Enabled && download.Enabled, "Missing Whisper model hid the recording or enabled recognition.");
+                Require(model.SelectedItem is WhisperModelSpec { Model: WhisperModel.Medium },
+                    "Expected recommended default model.");
+                download.PerformClick();
+                PumpUntil(() => analyze.Enabled && fakeWhisper.Downloaded, "Downloaded model was not enabled.");
+                analyze.PerformClick();
+                PumpUntil(() => resultText.Text.Contains("=== Whisper Medium") && resultText.Text.Contains("Recognized text matches") && record.Enabled,
+                    "Whisper did not recognize independently of Windows.");
+                Require(fakeWhisper.Culture == "zh-CN" && fakeWhisper.ReceivedSettings?.Model == WhisperModel.Medium,
+                    "Whisper received incorrect settings or target language.");
+                fakeRecognizer.Available = true;
+                fakeRecognizer.Defer = false;
+                engine.SelectedIndex = 2;
+                Application.DoEvents();
+                analyze.PerformClick();
+                PumpUntil(() => resultText.Text.Contains("=== Windows Speech") && resultText.Text.Contains("=== Whisper Medium") && record.Enabled,
+                    "Comparison did not show both results.");
+                Require(ReferenceEquals(fakeRecognizer.LastRecording, fakeWhisper.LastRecording) &&
+                    resultText.Text.Contains("Recognized: 你好") && resultText.Text.Contains("Recognized: 您好"),
+                    "Engines did not receive exactly the same recording or their separate transcripts were lost.");
+                fakeWhisper.Fail = true;
+                analyze.PerformClick();
+                PumpUntil(() => record.Enabled && resultText.Text.Contains("GPU error") && resultText.Text.Contains("Recognized: 你好"),
+                    "A failed engine erased the other engine's result.");
+                Find<CheckBox>(restored, "WhisperGpu").Checked = false;
+                var preferences = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().Recognition;
+                Require(preferences is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Medium, UseGpu: false },
+                    "Recognition preference did not save.");
                 discard.PerformClick();
                 PumpUntil(() => !replay.Enabled && !analyze.Enabled && !discard.Enabled, "Discard retained recording.");
                 Require(status.Text == "Recording discarded.", "Discard did not display its final status.");
@@ -329,7 +365,7 @@ internal static class Program
                 restored.Close();
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture/recognition workflow, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, Whisper worker/model management and dual-engine recognition, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)
@@ -379,6 +415,7 @@ internal static class Program
         public bool Defer { get; set; }
         public int TranscribeCalls { get; private set; }
         public string? LastCulture { get; private set; }
+        public RecordedSpeech? LastRecording { get; private set; }
         public TaskCompletionSource<SpeechTranscript>? Pending { get; private set; }
         public RecognitionAvailability Availability(string culture) => new(Available,
             Available ? "Test recognizer" : "No recognizer for " + culture);
@@ -386,10 +423,83 @@ internal static class Program
         {
             TranscribeCalls++;
             LastCulture = culture;
+            LastRecording = recording;
             if (!Defer) return Task.FromResult(new SpeechTranscript("你好", 0));
             Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
             return Pending.Task; // Deliberately ignores cancellation to test stale-result rejection.
         }
+    }
+
+    private sealed class FakeWhisper(string directory) : IWhisperRecognition
+    {
+        public string ModelDirectory => directory;
+        public bool Downloaded { get; private set; }
+        public bool Fail { get; set; }
+        public string? Culture { get; private set; }
+        public RecognitionPreferences? ReceivedSettings { get; private set; }
+        public RecordedSpeech? LastRecording { get; private set; }
+        public RecognitionAvailability Availability(WhisperModel model) => new(Downloaded, Downloaded ? "Test model ready" : "Test model missing");
+        public async Task DownloadAsync(WhisperModel model, Func<long, long, Task> progress, CancellationToken cancellation)
+        {
+            await progress(100, 100);
+            Downloaded = true;
+        }
+        public Task<SpeechTranscript> TranscribeAsync(RecordedSpeech recording, string culture, RecognitionPreferences settings, CancellationToken cancellation)
+        {
+            Culture = culture;
+            ReceivedSettings = settings;
+            LastRecording = recording;
+            return Fail ? Task.FromException<SpeechTranscript>(new InvalidOperationException("GPU error")) :
+                Task.FromResult(new SpeechTranscript("您好", 0, "test Vulkan"));
+        }
+    }
+
+    private static void TestWhisperInfrastructure(string directory)
+    {
+        var payload = new byte[] { 23, 25, 83, 11 };
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(payload));
+        var spec = new WhisperModelSpec(WhisperModel.Base, "Test", "test.bin", payload.Length, hash, "test");
+        var path = Path.Combine(directory, "WhisperTest", spec.FileName);
+        using var client = new HttpClient(new BytesHandler(payload));
+        WhisperModels.DownloadVerifiedAsync(client, spec, path, (_, _) => Task.CompletedTask, CancellationToken.None).GetAwaiter().GetResult();
+        Require(File.ReadAllBytes(path).SequenceEqual(payload), "Verified model was not published.");
+        using var corrupt = new HttpClient(new BytesHandler([23, 25, 83, 10]));
+        try
+        {
+            WhisperModels.DownloadVerifiedAsync(corrupt, spec, path, (_, _) => Task.CompletedTask, CancellationToken.None).GetAwaiter().GetResult();
+            throw new Exception("Corrupt model accepted.");
+        }
+        catch (InvalidDataException) { }
+        Require(File.ReadAllBytes(path).SequenceEqual(payload) &&
+            !Directory.EnumerateFiles(Path.GetDirectoryName(path)!, "*.partial").Any(), "Corrupt download overwrote valid model or retained partial.");
+        using var cancel = new CancellationTokenSource();
+        try
+        {
+            WhisperModels.DownloadVerifiedAsync(client, spec, path, (_, _) => { cancel.Cancel(); return Task.CompletedTask; }, cancel.Token).GetAwaiter().GetResult();
+            throw new Exception("Cancelled model download was published.");
+        }
+        catch (OperationCanceledException) { }
+        Require(File.ReadAllBytes(path).SequenceEqual(payload) &&
+            !Directory.EnumerateFiles(Path.GetDirectoryName(path)!, "*.partial").Any(), "Cancelled download left partial or replaced model.");
+        Require(WhisperModels.All.Count == 4 && WhisperModels.Get(WhisperModel.Medium).Bytes == 1533763059 &&
+            WhisperModels.All.All(m => m.Sha256.Length == 64 && m.DownloadUrl.Scheme == "https"),
+            "Production model metadata missing.");
+        // Verify that the built WinExe actually responds to the redirected console-pipe handshake.
+        var output = new DirectoryInfo(AppContext.BaseDirectory);
+        var configuration = output.Parent!.Name;
+        DirectoryInfo? root = output;
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Translate4Me.slnx"))) root = root.Parent;
+        Require(root is not null, "Cannot locate solution for worker probe.");
+        var app = Path.Combine(root!.FullName, "src", "Translate4Me.App", "bin", configuration, "net10.0-windows", "Translate4Me.App.exe");
+        Require(File.Exists(app), "Built app worker executable missing: " + app);
+        var probe = WhisperWorkerProcess.ProbeAsync(app, CancellationToken.None).GetAwaiter().GetResult();
+        Require(probe.Text == "ready" && probe.Error is null, "Actual Whisper worker handshake failed: " + probe.Error);
+    }
+
+    private sealed class BytesHandler(byte[] payload) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(payload) });
     }
 
     private static T Find<T>(Form form, string name) where T : Control =>

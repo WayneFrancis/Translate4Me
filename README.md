@@ -92,3 +92,13 @@ Add-WindowsCapability -Online -Name "Language.Speech~~~zh-CN~0.0.1.0"
 Close and reopen the app if Windows requires it. In Privacy & security → Microphone ensure microphone access and desktop app access are enabled; choose a real input device or the Windows default. Playback uses the default output device. Test with headphones, listen before recording, and reduce background noise.
 
 Feedback displays the recognizer's transcript, aligned word differences for French and character differences for Mandarin, including accepted course variants. It does not constrain dictation to the expected answer. It is not a phoneme, accent, fluency, or tone assessment, and correct speech can be misrecognized (including homophones). No learned flags, reviews or assessment scores are changed by recording or checking. In particular, Mandarin tone accuracy still requires dedicated acoustic analysis in a later phase.
+
+## Phase 3B — Whisper (local recognition)
+
+In Pronunciation, choose **Whisper** (or **Compare both** when a Windows desktop recognizer is also available). Select the multilingual **Medium** model (1.53 GB), then **Download / repair**. The download is explicit, cancellable, and size/SHA-256 validated before use. Base (148 MB), Small (488 MB) and Large v3 (3.10 GB) are alternatives. Model files live in `%LOCALAPPDATA%\Translate4Me\WhisperModels`, accessible with Model folder. No API key, no Python, and no audio upload; only model downloads need network access.
+
+Record a phrase once and click Check what I said. Compare both independently recognizes the same WAV with both engines and displays separate results. Whisper uses the course language without feeding it the expected phrase. Model loading can take time. GPU mode uses Vulkan with CPU fallback/retry; no CUDA Toolkit is needed for Vulkan, but the GPU driver must support it. Uncheck GPU to force CPU, or change Device (Vulkan device index, not necessarily Task Manager numbering). The native Whisper worker is isolated from the main app to contain errors, and the check may be cancelled. Windows 11 x64, a compatible CPU/driver and the Microsoft Visual C++ 2022 x64 Redistributable may be required by Whisper.net.
+
+Whisper can still confuse or hallucinate short phrases, especially silence and noise. A matching result is evidence of intelligibility, not phoneme-level or tone-level correctness. No learned flags or spaced-review/assessment records are changed by these checks.
+
+Sources: [Whisper.net](https://github.com/sandrohanea/whisper.net), [whisper.cpp multilingual model list](https://github.com/ggml-org/whisper.cpp/tree/master/models).

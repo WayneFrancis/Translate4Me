@@ -3,7 +3,7 @@ using System.Speech.Recognition;
 namespace Translate4Me.App;
 
 internal sealed record RecognitionAvailability(bool Available, string Message);
-internal sealed record SpeechTranscript(string Text, int RejectedSegments);
+internal sealed record SpeechTranscript(string Text, int RejectedSegments, string? Detail = null);
 
 internal interface IPronunciationRecognizer
 {

@@ -72,9 +72,12 @@ try
     Require(result.Passed && result.BestCorrect == 7 && result.LastCorrect == 5 && result.Attempts == 3, "Assessment history incorrect");
     Require(review.Attempts == attemptsBefore, "Assessment modified review schedule");
 
+    migrated.Recognition = new RecognitionPreferences { Engine = RecognitionEngine.Compare, Model = WhisperModel.Small, GpuDevice = 1 };
     migrated.SpeechPreferences["fr-FR"] = new SpeechPreference { Mode = VoiceMode.Random, NormalRate = 1, SlowRate = -5 };
     store.Save(migrated);
     var migratedAgain = store.Load();
+    Require(migratedAgain.Recognition is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Small, GpuDevice: 1 },
+        "Recognition preferences were not persisted");
     Require(migratedAgain.ForSpeech("fr-FR").Mode == VoiceMode.Random && migratedAgain.ForSpeech("fr-FR").SlowRate == -5,
         "Voice preference did not persist");
     Require(migratedAgain.ForSpeech("zh-CN").Mode == VoiceMode.Automatic, "Voice preference leaked between languages");
@@ -170,6 +173,11 @@ Require(TranscriptComparer.Compare(new("speech", "你好！", "", ""), "你 好"
     !TranscriptComparer.Compare(new("speech", "你好！", "", ""), "你号", "zh-CN").IsMatch,
     "Mandarin character matching failed");
 
+var recognition = new RecognitionPreferences { Engine = RecognitionEngine.Compare, Model = WhisperModel.LargeV3, UseGpu = false, GpuDevice = 2 };
+Require(recognition.Validated() == recognition &&
+    new RecognitionPreferences { Engine = (RecognitionEngine)99, Model = (WhisperModel)99, GpuDevice = 99 }.Validated()
+        is { Engine: RecognitionEngine.Windows, Model: WhisperModel.Medium, GpuDevice: 15 },
+    "Recognition preference defaults or validation failed");
 var voices = new VoiceDescriptor[]
 {
     new("French Female", "fr-FR", SpeakerGender.Female),
@@ -191,7 +199,7 @@ try
     throw new Exception("Missing preferred voice silently substituted another voice");
 }
 catch (InvalidOperationException) { }
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences and progress persistence.");
 
 static void Require(bool condition, string message)
 {

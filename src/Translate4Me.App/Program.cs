@@ -3,8 +3,10 @@ namespace Translate4Me.App;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == WhisperWorkerProcess.WorkerFlag)
+            return WhisperWorker.RunAsync(args[1..]).GetAwaiter().GetResult();
         ApplicationConfiguration.Initialize();
         try
         {

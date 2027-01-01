@@ -5,6 +5,7 @@ namespace Translate4Me.Core;
 public sealed class LearningProgress
 {
     public string? LastCourseId { get; set; }
+    public RecognitionPreferences Recognition { get; set; } = new();
     public Dictionary<string, SpeechPreference> SpeechPreferences { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public SpeechPreference ForSpeech(string culture)
     {
@@ -66,6 +67,7 @@ public sealed class ProgressStore(string path)
             progress.SpeechPreferences.Values.Any(p => p is null))
             throw new InvalidDataException("Invalid progress data.");
         foreach (var preference in progress.SpeechPreferences.Values) preference.Validate();
+        progress.Recognition = (progress.Recognition ?? new()).Validated();
         return progress;
     }
 
