@@ -85,3 +85,11 @@ User confirmed Phase 2A working before this update. Existing phrase IDs, content
 ### Remaining
 
 Expanded curriculum, listening/written proficiency beyond curated answers, more rigorous grammar drills, natural voices where supported, and microphone-based pronunciation coaching remain future work.
+
+### Phase 2B follow-up — Undo learned status
+
+- In Learn, a completed phrase offers **Mark incomplete** instead of **Mark learned & next**. Undo stays on the current phrase, updates the lesson and course counts and progress bar immediately, and persists the new learned state. A phrase can be marked learned again normally.
+- Completion is independent from practice review records, vocabulary progress and assessments. Undo preserves those histories and their due dates; a previously learned phrase that has never been reviewed is no longer automatically due until studied again.
+- Added core and Windows smoke coverage for unmarking, re-marking, counts, persistence and independent review history.
+
+Manual acceptance: mark a phrase learned, navigate back, select Mark incomplete, check that the counts decrease without advancing, and restart to confirm the change persists. Mark the phrase learned again if desired.

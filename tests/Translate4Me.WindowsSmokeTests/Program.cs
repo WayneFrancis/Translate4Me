@@ -46,6 +46,24 @@ internal static class Program
                 Find<Button>(form, "MarkLearned").PerformClick();
                 Application.DoEvents();
                 Require(phrase.Text == "您好", "Mark learned did not advance to the second phrase.");
+                var mark = Find<Button>(form, "MarkLearned");
+                var previous = Find<Button>(form, "PreviousPhrase");
+                var bar = Find<ProgressBar>(form, "LessonProgress");
+                var overview = Find<Label>(form, "CourseOverview");
+                previous.PerformClick();
+                Application.DoEvents();
+                Require(phrase.Text == "你好" && mark.Text == "Mark incomplete" && bar.Value == 1 &&
+                    overview.Text.Contains("1/48 phrases learned") && lessons.Items[0]?.ToString()?.Contains("1/8") == true,
+                    "Learned phrase did not display its undo action or updated counts.");
+                mark.PerformClick();
+                Application.DoEvents();
+                Require(phrase.Text == "你好" && mark.Text == "Mark learned & next" && bar.Value == 0 &&
+                    overview.Text.Contains("0/48 phrases learned") && lessons.Items[0]?.ToString()?.Contains("0/8") == true &&
+                    Find<Label>(form, "LearnFeedback").Text.StartsWith("Marked incomplete"),
+                    "Unmark did not stay on the phrase and reset the learned count.");
+                mark.PerformClick();
+                Application.DoEvents();
+                Require(phrase.Text == "您好" && bar.Value == 1, "Marking again did not restore progress and advance.");
                 // Existing learned Mandarin phrase should be immediately due.
                 tabs.SelectedIndex = 2;
                 Application.DoEvents();
@@ -167,6 +185,20 @@ internal static class Program
                 Require(data.ForSpeech("fr-FR").Mode == VoiceMode.Automatic, "Mandarin settings leaked to French.");
                 Require(data.ForCourse("zh-mandarin-beginner").FindReview("greetings", "p01") is { Correct: >= 1 },
                     "Review result did not persist.");
+                // Undo after recorded practice and an assessment: keep those independent results.
+                tabs.SelectedIndex = 0;
+                Application.DoEvents();
+                previous.PerformClick();
+                Application.DoEvents();
+                Require(phrase.Text == "你好" && mark.Text == "Mark incomplete", "Revisited phrase was not learned.");
+                mark.PerformClick();
+                Application.DoEvents();
+                var afterUndo = store.Load().ForCourse(mandarin.Id);
+                Require(!afterUndo.IsComplete(greeting.Id, greeting.Phrases[0].Id) &&
+                    afterUndo.FindReview(greeting.Id, greeting.Phrases[0].Id) is { Correct: >= 1 } &&
+                    afterUndo.Assessments[greeting.Id].Passed && afterUndo.VocabularyReviews[greeting.Id].Count == 1,
+                    "Unmark failed to save or discarded independent learning history.");
+                Find<Button>(form, "NextPhrase").PerformClick();
                 form.Close();
             }
 
@@ -184,10 +216,19 @@ internal static class Program
                 var saved = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
                 Require(saved.Assessments["greetings"].Passed && saved.VocabularyReviews["greetings"].Count == 1,
                     "Assessment or vocabulary progress did not restore.");
+                Require(!saved.IsComplete("greetings", "p01") && saved.FindReview("greetings", "p01") is { Correct: >= 1 },
+                    "Unmarked state or retained review history did not restore.");
+                Find<TabControl>(restored, "WorkspaceTabs").SelectedIndex = 0;
+                Find<Button>(restored, "PreviousPhrase").PerformClick();
+                Application.DoEvents();
+                Require(Find<Label>(restored, "PhraseText").Text == "你好" &&
+                    Find<Button>(restored, "MarkLearned").Text == "Mark learned & next" &&
+                    Find<ProgressBar>(restored, "LessonProgress").Value == 0,
+                    "Learn tab did not reflect unmarked state after restart.");
                 restored.Close();
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)

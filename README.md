@@ -10,7 +10,7 @@ A Windows desktop language-learning and translation studio. Start with a structu
 - Direct Windows speech at normal and slower speed, using an enabled desktop voice of the requested language. The app reports missing voices rather than silently reading with the wrong language.
 - Google Translate as an embedded, user-controlled WebView2 page. A lesson's Google playback button pre-fills the target phrase for listening. Click Google's speaker icon; Google playback is not automated. An external-browser fallback is available.
 - Translation workspace with source/target selectors, swap, multilingual text input and the embedded Google site. The site itself offers its full set of translation languages.
-- Local progress per course, with resume position and learned-phrase tracking.
+- Local progress per course, with resume position and learned-phrase tracking. Revisit a learned phrase and select **Mark incomplete** to undo its completion without advancing or deleting previous review or assessment results.
 
 These are introductory lessons, not complete CEFR-level courses or assessments of fluency.
 

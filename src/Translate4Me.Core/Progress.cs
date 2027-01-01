@@ -43,6 +43,11 @@ public sealed class CourseProgress
         if (!Completed.TryGetValue(lessonId, out var ids)) Completed[lessonId] = ids = new(StringComparer.Ordinal);
         ids.Add(phraseId);
     }
+    public void Unmark(string lessonId, string phraseId)
+    {
+        if (!Completed.TryGetValue(lessonId, out var ids) || !ids.Remove(phraseId)) return;
+        if (ids.Count == 0) Completed.Remove(lessonId);
+    }
     public int Count(Lesson lesson) => lesson.Phrases.Count(p => IsComplete(lesson.Id, p.Id));
 }
 

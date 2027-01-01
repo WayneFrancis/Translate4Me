@@ -83,6 +83,26 @@ try
     Require(migratedAgain.ForCourse(french.Id).FindReview(firstLesson.Id, vocab.Id, true) is { Attempts: 1 }, "Vocabulary history lost");
     Require(migratedAgain.ForCourse(french.Id).Assessments[firstLesson.Id] is { Passed: true, BestCorrect: 7, Attempts: 3 },
         "Assessment history lost");
+    var migratedCourse = migratedAgain.ForCourse(french.Id);
+    var originalReview = migratedCourse.FindReview(firstLesson.Id, firstPhrase.Id)!;
+    migratedCourse.Mark(firstLesson.Id, nextPhrase.Id);
+    migratedCourse.Unmark(firstLesson.Id, firstPhrase.Id);
+    migratedCourse.Unmark(firstLesson.Id, firstPhrase.Id); // Idempotent.
+    migratedCourse.Unmark("missing-lesson", firstPhrase.Id);
+    Require(!migratedCourse.IsComplete(firstLesson.Id, firstPhrase.Id) &&
+        migratedCourse.IsComplete(firstLesson.Id, nextPhrase.Id) && migratedCourse.Count(firstLesson) == 1,
+        "Unmark affected the wrong phrase or count");
+    Require(ReferenceEquals(migratedCourse.FindReview(firstLesson.Id, firstPhrase.Id), originalReview) &&
+        ReviewScheduler.Eligible(french, migratedCourse).Any(i => i.Phrase.Id == firstPhrase.Id),
+        "Unmark removed the existing review history or review eligibility");
+    store.Save(migratedAgain);
+    var unmarked = store.Load().ForCourse(french.Id);
+    Require(!unmarked.IsComplete(firstLesson.Id, firstPhrase.Id) && unmarked.Count(firstLesson) == 1 &&
+        unmarked.FindReview(firstLesson.Id, firstPhrase.Id) is { Attempts: 4 } &&
+        unmarked.FindReview(firstLesson.Id, firstPhrase.Id)!.DueUtc == originalReview.DueUtc &&
+        unmarked.FindReview(firstLesson.Id, vocab.Id, true) is { Attempts: 1 } &&
+        unmarked.Assessments[firstLesson.Id] is { Passed: true, Attempts: 3 },
+        "Unmark or retained learning history did not persist");
     File.Delete(path);
     var progress = store.Load();
     progress.LastCourseId = french.Id;
@@ -100,6 +120,12 @@ try
     Require(restored.IsComplete(firstLesson.Id, firstPhrase.Id), "Learned state lost");
     Require(restored.Count(firstLesson) == 1, "Learned count wrong after saving");
     Require(!store.Load().ForCourse("different-course").IsComplete(firstLesson.Id, firstPhrase.Id), "Progress leaked between courses");
+    restored.Unmark(firstLesson.Id, firstPhrase.Id);
+    Require(restored.Count(firstLesson) == 0 &&
+        ReviewScheduler.Eligible(french, restored).Count == 0,
+        "Unmarking an unreviewed phrase left it complete or due");
+    restored.Mark(firstLesson.Id, firstPhrase.Id);
+    Require(restored.Count(firstLesson) == 1, "Unmarked phrase could not be marked learned again");
 }
 finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
 foreach (var kind in new[] { PracticeKind.Listening, PracticeKind.Reading, PracticeKind.MeaningToPhrase })
@@ -146,7 +172,7 @@ try
     throw new Exception("Missing preferred voice silently substituted another voice");
 }
 catch (InvalidOperationException) { }
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo and progress persistence.");
 
 static void Require(bool condition, string message)
 {

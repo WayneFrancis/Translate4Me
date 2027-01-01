@@ -67,6 +67,10 @@ internal sealed partial class MainForm : Form
         _tabs.Name = "WorkspaceTabs";
         _next.Name = "NextPhrase";
         _mark.Name = "MarkLearned";
+        _previous.Name = "PreviousPhrase";
+        _feedback.Name = "LearnFeedback";
+        _bar.Name = "LessonProgress";
+        _courseOverview.Name = "CourseOverview";
         Text = "Translate4Me";
         Font = new Font("Segoe UI", 11);
         ForeColor = Ink;
@@ -278,7 +282,19 @@ internal sealed partial class MainForm : Form
         };
         _previous.Click += (_, _) => MovePhrase(-1);
         _next.Click += (_, _) => MovePhrase(1);
-        _mark.Click += (_, _) => { MarkLearned(); MovePhrase(1); };
+        _mark.Click += (_, _) =>
+        {
+            if (CourseProgress.IsComplete(_lesson.Id, Phrase.Id))
+            {
+                SetLearned(false);
+                _feedback.Text = "Marked incomplete. Prior practice results are retained.";
+            }
+            else
+            {
+                SetLearned(true);
+                MovePhrase(1);
+            }
+        };
         _practice.Click += (_, _) => { _quiz = !_quiz; _revealed = false; RenderPhrase(); if (_quiz && _answer.Enabled) _answer.Focus(); };
         _reveal.Click += (_, _) => { _revealed = true; RenderPhrase(); };
         _check.Click += (_, _) => CheckAnswer();
@@ -353,21 +369,18 @@ internal sealed partial class MainForm : Form
         _goal.Text = _lesson.Goal;
         _explanation.Text = _lesson.Explanation;
         _bar.Maximum = _lesson.Phrases.Count;
-        _bar.Value = CourseProgress.Count(_lesson);
         _phraseText.Text = _quiz && !_revealed ? "Can you say or write this?" : Phrase.Text;
         _meaning.Text = Phrase.Meaning;
         _note.Text = _quiz && !_revealed ? "Try recalling the phrase before revealing it." : Phrase.Note;
         _answer.Clear();
         _answer.Enabled = _quiz && !_revealed;
         _check.Enabled = _answer.Enabled;
-        _mark.Enabled = !_quiz || _revealed;
         _reveal.Enabled = _quiz && !_revealed;
         _practice.Text = _quiz ? "Study mode" : "Writing practice";
         _listen.Enabled = _slow.Enabled = _google.Enabled = !_quiz || _revealed;
         _previous.Enabled = _index > 0;
         _next.Enabled = _index < _lesson.Phrases.Count - 1 || _lessonList.SelectedIndex < _course.Lessons.Count - 1;
-        _feedback.Text = CourseProgress.IsComplete(_lesson.Id, Phrase.Id) ? "Learned ✓" :
-            _quiz ? "Recall the phrase from its English meaning." : "Listen and repeat, then mark the phrase learned when ready.";
+        RefreshLearnedDisplay();
         CourseProgress.LastLessonId = _lesson.Id;
         CourseProgress.LastPhraseId = Phrase.Id;
         SaveProgress();
@@ -388,11 +401,26 @@ internal sealed partial class MainForm : Form
         else if (delta > 0) _feedback.Text = "You've reached the last phrase. Review lessons anytime.";
     }
 
-    private void MarkLearned()
+    private void RefreshLearnedDisplay()
     {
-        CourseProgress.Mark(_lesson.Id, Phrase.Id);
-        RefreshLessonList(_lessonList.SelectedIndex);
+        var learned = CourseProgress.IsComplete(_lesson.Id, Phrase.Id);
         _bar.Value = CourseProgress.Count(_lesson);
+        _mark.Text = learned ? "Mark incomplete" : "Mark learned & next";
+        // Undo is available even before revealing a learned phrase in writing practice.
+        _mark.Enabled = learned || !_quiz || _revealed;
+        _mark.BackColor = learned ? Paper : Accent;
+        _mark.ForeColor = learned ? Ink : Paper;
+        _mark.FlatAppearance.BorderColor = learned ? Color.FromArgb(204, 216, 221) : Accent;
+        _feedback.Text = learned ? "Learned ✓" :
+            _quiz ? "Recall the phrase from its English meaning." : "Listen and repeat, then mark the phrase learned when ready.";
+    }
+
+    private void SetLearned(bool learned)
+    {
+        if (learned) CourseProgress.Mark(_lesson.Id, Phrase.Id);
+        else CourseProgress.Unmark(_lesson.Id, Phrase.Id);
+        RefreshLessonList(_lessonList.SelectedIndex);
+        RefreshLearnedDisplay();
         SaveProgress();
         UpdatePracticeSummary();
     }
@@ -403,7 +431,7 @@ internal sealed partial class MainForm : Form
         if (AnswerChecker.IsCorrect(_answer.Text, Phrase))
         {
             _revealed = true;
-            MarkLearned();
+            SetLearned(true);
             RenderPhrase();
             _feedback.Text = "Correct! Marked as learned.";
         }
