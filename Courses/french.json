@@ -998,6 +998,690 @@
           ]
         }
       ]
+    },
+    {
+      "id": "transport",
+      "title": "Travel and transport",
+      "goal": "Buy tickets and find your connection",
+      "explanation": "Practise asking about a departure, platform and destination. Use à for a destination town, de for an origin and pour to specify the destination on a ticket.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Je voudrais un billet pour Paris.",
+          "meaning": "I'd like a ticket to Paris.",
+          "note": "Un billet is masculine. Pour indicates the ticket's destination.",
+          "acceptedAnswers": [
+            "Je voudrais un ticket pour Paris."
+          ],
+          "acceptedMeanings": [
+            "I would like a ticket to Paris."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "Un aller-retour, s'il vous plaît.",
+          "meaning": "A return ticket, please.",
+          "note": "In French, an aller-retour is a journey there and back. An aller simple is one way.",
+          "acceptedMeanings": [
+            "A round-trip ticket, please."
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "À quelle heure part le train ?",
+          "meaning": "What time does the train leave?",
+          "note": "À quelle heure asks for a clock time. The subject le train follows the verb here.",
+          "acceptedAnswers": [
+            "À quelle heure est-ce que le train part ?"
+          ],
+          "acceptedMeanings": [
+            "At what time does the train depart?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "De quel quai part le train ?",
+          "meaning": "Which platform does the train leave from?",
+          "note": "Quel agrees with masculine quai; de marks the place of departure.",
+          "acceptedAnswers": [
+            "Le train part de quel quai ?"
+          ],
+          "acceptedMeanings": [
+            "From which platform does the train depart?"
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "Est-ce que ce bus va à la gare ?",
+          "meaning": "Does this bus go to the station?",
+          "note": "Ce is the masculine demonstrative. Aller à indicates where something goes.",
+          "acceptedAnswers": [
+            "Ce bus va à la gare ?"
+          ],
+          "acceptedMeanings": [
+            "Does this bus go to the train station?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "Où dois-je changer ?",
+          "meaning": "Where do I have to change?",
+          "note": "Dois-je is an inverted question with devoir, meaning must or have to.",
+          "acceptedAnswers": [
+            "Où est-ce que je dois changer ?"
+          ],
+          "acceptedMeanings": [
+            "Where must I change?",
+            "Where do I need to change trains?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "Je descends au prochain arrêt.",
+          "meaning": "I'm getting off at the next stop.",
+          "note": "Au is à + le. Descendre means to get off a bus or train in this context.",
+          "acceptedMeanings": [
+            "I get off at the next stop."
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "Combien de temps dure le trajet ?",
+          "meaning": "How long does the journey take?",
+          "note": "Combien de temps asks about duration, not the departure time.",
+          "acceptedAnswers": [
+            "Le trajet dure combien de temps ?"
+          ],
+          "acceptedMeanings": [
+            "How long is the trip?"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Destinations and origins",
+          "explanation": "Use aller à + destination; partir de + origin or partir pour + destination. Articles can contract: à + le = au; de + le = du.",
+          "examples": [
+            {
+              "text": "Le bus va à la gare.",
+              "meaning": "The bus goes to the station."
+            },
+            {
+              "text": "Le train part du quai trois.",
+              "meaning": "The train leaves from platform three."
+            }
+          ]
+        },
+        {
+          "title": "Asking about time and place",
+          "explanation": "À quelle heure asks for a time; de quel quai asks from which platform; combien de temps asks for duration. Est-ce que is also a useful everyday question structure.",
+          "examples": [
+            {
+              "text": "À quelle heure part le train ?",
+              "meaning": "What time does the train leave?"
+            },
+            {
+              "text": "Combien de temps dure le trajet ?",
+              "meaning": "How long does the journey take?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "un billet",
+          "meaning": "a ticket",
+          "note": "Masculine noun. Usually a transport ticket."
+        },
+        {
+          "id": "v02",
+          "text": "la gare",
+          "meaning": "the railway station",
+          "note": "Feminine noun."
+        },
+        {
+          "id": "v03",
+          "text": "le quai",
+          "meaning": "the platform",
+          "note": "Masculine noun; also a quay."
+        },
+        {
+          "id": "v04",
+          "text": "un arrêt",
+          "meaning": "a stop",
+          "note": "Masculine noun. The final t is silent."
+        },
+        {
+          "id": "v05",
+          "text": "un aller simple",
+          "meaning": "a one-way ticket",
+          "note": "Simple agrees with the masculine noun aller."
+        },
+        {
+          "id": "v06",
+          "text": "un aller-retour",
+          "meaning": "a return ticket",
+          "note": "Literally outward and return journeys.",
+          "acceptedMeanings": [
+            "a round-trip ticket"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping and clothes",
+      "goal": "Ask for prices, sizes and payment options",
+      "explanation": "Use a polite request and short questions when shopping. Replace a mentioned masculine or feminine object with le, la or l’ before a vowel.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Combien ça coûte ?",
+          "meaning": "How much does it cost?",
+          "note": "Combien asks how much or how many. Ça is a common everyday form of cela.",
+          "acceptedAnswers": [
+            "Combien est-ce que ça coûte ?"
+          ],
+          "acceptedMeanings": [
+            "How much is it?"
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "Vous avez une taille plus grande ?",
+          "meaning": "Do you have a larger size?",
+          "note": "Grande agrees with feminine taille. Plus grande means larger.",
+          "acceptedAnswers": [
+            "Est-ce que vous avez une taille plus grande ?"
+          ],
+          "acceptedMeanings": [
+            "Have you got a bigger size?"
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "Est-ce que je peux l'essayer ?",
+          "meaning": "Can I try it on?",
+          "note": "L' replaces an already mentioned object before essayer.",
+          "acceptedAnswers": [
+            "Je peux l'essayer ?"
+          ],
+          "acceptedMeanings": [
+            "May I try it on?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "Je préfère celui-ci.",
+          "meaning": "I prefer this one.",
+          "note": "Celui-ci refers to a masculine item; use celle-ci for a feminine item.",
+          "acceptedAnswers": [
+            "Je préfère celle-ci."
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "C'est trop cher pour moi.",
+          "meaning": "It's too expensive for me.",
+          "note": "Trop means too much; cher is the masculine/default adjective in c'est.",
+          "acceptedMeanings": [
+            "It is too expensive for me."
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "Je peux payer par carte ?",
+          "meaning": "Can I pay by card?",
+          "note": "Use payer par carte or payer en espèces.",
+          "acceptedAnswers": [
+            "Est-ce que je peux payer par carte ?"
+          ],
+          "acceptedMeanings": [
+            "May I pay by card?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "Je peux avoir un ticket de caisse ?",
+          "meaning": "Can I have a receipt?",
+          "note": "Un ticket de caisse is a shop receipt. Un reçu is another word for a receipt.",
+          "acceptedAnswers": [
+            "Je peux avoir un reçu ?",
+            "Est-ce que je peux avoir un ticket de caisse ?"
+          ],
+          "acceptedMeanings": [
+            "May I have a receipt?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "Est-ce que je peux l'échanger ?",
+          "meaning": "Can I exchange it?",
+          "note": "Échanger means to exchange; note the accented first vowel.",
+          "acceptedAnswers": [
+            "Je peux l'échanger ?"
+          ],
+          "acceptedMeanings": [
+            "May I exchange it?"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Comparing sizes",
+          "explanation": "Plus + adjective means more or -er. Make the adjective agree with its noun. Trop + adjective expresses that something is excessive.",
+          "examples": [
+            {
+              "text": "Une taille plus petite.",
+              "meaning": "A smaller size."
+            },
+            {
+              "text": "Ce pantalon est trop grand.",
+              "meaning": "These trousers are too big."
+            }
+          ]
+        },
+        {
+          "title": "Replacing an object",
+          "explanation": "The direct object pronouns le and la become l' before a vowel sound. Celui-ci and celle-ci mean this one for a masculine or feminine item.",
+          "examples": [
+            {
+              "text": "Je peux l'essayer ?",
+              "meaning": "Can I try it on?"
+            },
+            {
+              "text": "Je préfère celle-ci.",
+              "meaning": "I prefer this one (feminine)."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "la taille",
+          "meaning": "the size",
+          "note": "Feminine noun; also waist or height in other contexts."
+        },
+        {
+          "id": "v02",
+          "text": "le prix",
+          "meaning": "the price",
+          "note": "Masculine noun; final x is normally silent."
+        },
+        {
+          "id": "v03",
+          "text": "cher",
+          "meaning": "expensive",
+          "note": "Feminine form chère.",
+          "acceptedMeanings": [
+            "dear"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "une carte",
+          "meaning": "a card",
+          "note": "Feminine noun. Par carte = by card."
+        },
+        {
+          "id": "v05",
+          "text": "un ticket de caisse",
+          "meaning": "a receipt",
+          "note": "A shop receipt.",
+          "acceptedMeanings": [
+            "a shop receipt"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "échanger",
+          "meaning": "to exchange",
+          "note": "Infinitive. Je peux échanger = I can exchange."
+        }
+      ]
+    },
+    {
+      "id": "daily-routine",
+      "title": "Daily routines and plans",
+      "goal": "Describe your day and make plans",
+      "explanation": "Practise common present-tense verbs and the near future aller + infinitive. Put clock times after à, and listen to the way French groups words in a phrase.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Je me lève à sept heures.",
+          "meaning": "I get up at seven o'clock.",
+          "note": "Se lever is a reflexive verb: je me lève. The written accent changes in lève.",
+          "acceptedMeanings": [
+            "I get up at seven."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "Je prends le petit déjeuner à la maison.",
+          "meaning": "I have breakfast at home.",
+          "note": "Prendre is irregular: je prends. À la maison means at home.",
+          "acceptedAnswers": [
+            "Je prends mon petit déjeuner à la maison."
+          ],
+          "acceptedMeanings": [
+            "I eat breakfast at home."
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "Je vais travailler en bus.",
+          "meaning": "I go to work by bus.",
+          "note": "En bus indicates transport. Aller travailler can express the daily journey to work.",
+          "acceptedAnswers": [
+            "Je vais au travail en bus."
+          ],
+          "acceptedMeanings": [
+            "I travel to work by bus."
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "Je finis le travail à cinq heures.",
+          "meaning": "I finish work at five o'clock.",
+          "note": "Finir is a regular -ir verb of this pattern: je finis.",
+          "acceptedMeanings": [
+            "I finish work at five."
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "Qu'est-ce que tu fais ce soir ?",
+          "meaning": "What are you doing this evening?",
+          "note": "Faire is irregular: tu fais. Ce soir means this evening or tonight.",
+          "acceptedAnswers": [
+            "Tu fais quoi ce soir ?"
+          ],
+          "acceptedMeanings": [
+            "What are you doing tonight?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "Je vais retrouver des amis.",
+          "meaning": "I'm going to meet some friends.",
+          "note": "Vais + infinitive forms the near future. Retrouver here means meet up with.",
+          "acceptedAnswers": [
+            "Je vais voir des amis."
+          ],
+          "acceptedMeanings": [
+            "I'm going to meet up with friends."
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "On se retrouve à quelle heure ?",
+          "meaning": "What time are we meeting?",
+          "note": "On often means we in everyday French. Se retrouver is reciprocal here.",
+          "acceptedAnswers": [
+            "À quelle heure est-ce qu'on se retrouve ?"
+          ],
+          "acceptedMeanings": [
+            "When are we meeting?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "Je ne suis pas libre demain.",
+          "meaning": "I'm not free tomorrow.",
+          "note": "Ne ... pas surrounds the conjugated verb suis in standard written French.",
+          "acceptedAnswers": [
+            "Je ne suis pas disponible demain."
+          ],
+          "acceptedMeanings": [
+            "I'm not available tomorrow."
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Daily reflexive verbs",
+          "explanation": "Use je me, tu te, il/elle se before a reflexive verb. Me and te become m' and t' before a vowel sound.",
+          "examples": [
+            {
+              "text": "Je me lève tôt.",
+              "meaning": "I get up early."
+            },
+            {
+              "text": "Nous nous retrouvons à midi.",
+              "meaning": "We meet at noon."
+            }
+          ]
+        },
+        {
+          "title": "Near future and schedule",
+          "explanation": "Conjugate aller, then use the infinitive for a future plan. A time expression can also make a present-tense plan clear.",
+          "examples": [
+            {
+              "text": "Je vais retrouver des amis.",
+              "meaning": "I'm going to meet friends."
+            },
+            {
+              "text": "On se retrouve à six heures.",
+              "meaning": "We're meeting at six o'clock."
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "se lever",
+          "meaning": "to get up",
+          "note": "Reflexive infinitive."
+        },
+        {
+          "id": "v02",
+          "text": "le petit déjeuner",
+          "meaning": "breakfast",
+          "note": "Masculine noun.",
+          "acceptedMeanings": [
+            "the breakfast"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "le travail",
+          "meaning": "work",
+          "note": "Masculine noun."
+        },
+        {
+          "id": "v04",
+          "text": "ce soir",
+          "meaning": "this evening",
+          "note": "Also tonight.",
+          "acceptedMeanings": [
+            "tonight"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "demain",
+          "meaning": "tomorrow",
+          "note": "Time adverb."
+        },
+        {
+          "id": "v06",
+          "text": "libre",
+          "meaning": "free / available",
+          "note": "Same adjective form for masculine and feminine."
+        }
+      ]
+    },
+    {
+      "id": "clarification",
+      "title": "Clarification and learning",
+      "goal": "Ask for help understanding and pronouncing words",
+      "explanation": "A successful conversation includes repairing misunderstandings. Use polite requests with vous pouvez and question words such as comment and qu’est-ce que.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "Je ne comprends pas ce mot.",
+          "meaning": "I don't understand this word.",
+          "note": "Comprendre: je comprends. Ce agrees with masculine mot.",
+          "acceptedMeanings": [
+            "I do not understand this word."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "Vous pouvez répéter plus lentement ?",
+          "meaning": "Can you repeat that more slowly?",
+          "note": "Plus lentement is an adverb: more slowly. Add s'il vous plaît for extra politeness.",
+          "acceptedAnswers": [
+            "Pouvez-vous répéter plus lentement ?"
+          ],
+          "acceptedMeanings": [
+            "Could you repeat that more slowly?"
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "Comment ça s'écrit ?",
+          "meaning": "How is that written?",
+          "note": "S'écrire is used here to ask how something is spelled.",
+          "acceptedAnswers": [
+            "Comment est-ce que ça s'écrit ?"
+          ],
+          "acceptedMeanings": [
+            "How do you spell that?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "Qu'est-ce que ça veut dire ?",
+          "meaning": "What does that mean?",
+          "note": "Vouloir dire is a fixed expression meaning to mean.",
+          "acceptedAnswers": [
+            "Ça veut dire quoi ?"
+          ],
+          "acceptedMeanings": [
+            "What does it mean?"
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "Comment prononce-t-on ce mot ?",
+          "meaning": "How do you pronounce this word?",
+          "note": "The extra -t- enables pronunciation between prononce and on in inversion.",
+          "acceptedAnswers": [
+            "Comment est-ce qu'on prononce ce mot ?"
+          ],
+          "acceptedMeanings": [
+            "How is this word pronounced?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "Vous pouvez me donner un exemple ?",
+          "meaning": "Can you give me an example?",
+          "note": "Me is the indirect object pronoun in this sentence, before donner.",
+          "acceptedAnswers": [
+            "Pouvez-vous me donner un exemple ?"
+          ],
+          "acceptedMeanings": [
+            "Could you give me an example?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "Est-ce que j'ai bien prononcé ce mot ?",
+          "meaning": "Did I pronounce this word correctly?",
+          "note": "J'ai + past participle is the passé composé here. Bien modifies prononcé.",
+          "acceptedAnswers": [
+            "J'ai bien prononcé ce mot ?"
+          ],
+          "acceptedMeanings": [
+            "Have I pronounced this word correctly?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "Je suis en train d'apprendre le français.",
+          "meaning": "I'm learning French.",
+          "note": "Être en train de emphasises an activity in progress; de becomes d' before apprendre.",
+          "acceptedAnswers": [
+            "J'apprends le français."
+          ],
+          "acceptedMeanings": [
+            "I am learning French."
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Polite repair questions",
+          "explanation": "Vous pouvez + infinitive is a friendly everyday request. Pouvez-vous is a slightly more formal inverted version; est-ce que is also suitable.",
+          "examples": [
+            {
+              "text": "Vous pouvez répéter ?",
+              "meaning": "Can you repeat?"
+            },
+            {
+              "text": "Pouvez-vous me donner un exemple ?",
+              "meaning": "Could you give me an example?"
+            }
+          ]
+        },
+        {
+          "title": "Asking about words",
+          "explanation": "Comment asks how; qu'est-ce que asks what. Vouloir dire means to mean. Être en train de + infinitive describes an ongoing activity.",
+          "examples": [
+            {
+              "text": "Comment ça s'écrit ?",
+              "meaning": "How is it spelled?"
+            },
+            {
+              "text": "Qu'est-ce que ça veut dire ?",
+              "meaning": "What does that mean?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "un mot",
+          "meaning": "a word",
+          "note": "Masculine noun; final t normally silent."
+        },
+        {
+          "id": "v02",
+          "text": "répéter",
+          "meaning": "to repeat",
+          "note": "Infinitive."
+        },
+        {
+          "id": "v03",
+          "text": "lentement",
+          "meaning": "slowly",
+          "note": "Adverb."
+        },
+        {
+          "id": "v04",
+          "text": "prononcer",
+          "meaning": "to pronounce",
+          "note": "Infinitive; c before e is /s/."
+        },
+        {
+          "id": "v05",
+          "text": "un exemple",
+          "meaning": "an example",
+          "note": "Masculine noun."
+        },
+        {
+          "id": "v06",
+          "text": "apprendre",
+          "meaning": "to learn",
+          "note": "Infinitive."
+        }
+      ]
     }
   ]
 }

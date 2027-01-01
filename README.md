@@ -120,3 +120,11 @@ French and Mandarin drill sets include specific articulation prompts and isolate
 Use **Sound lab → Ear training** to hear a hidden sound, identify it from nearby alternatives and review the correct sound. Due & new review is scheduled separately from course phrases and vocabulary. Replays/skips do not score; only submitted listening answers count. **Practise heard sound** opens the same item in Sound coaching. Recorded audio, acoustic results and references stay in memory, and changing target, leaving the workspace or cancelling invalidates stale results. Existing course progress remains unchanged. When moving directly between Pronunciation and Sound lab, the idle Whisper worker stays loaded; leaving both releases it by default.
 
 References: [YIN pitch estimator](https://doi.org/10.1121/1.1458024), [French close vowel contrasts](https://www.laits.utexas.edu/fi/html/pho/06.html), [Mandarin tones](https://openbooks.lib.msu.edu/chs101/).
+
+### Personal vowel map
+
+In an oral-vowel drill (French lit/lu/loup, si/su/sous, or Mandarin lù/lǜ), record and compare several **separate** takes of each target. The My vowel map chart plots your estimated F1/F2 medians (up to three recent independent reliable recordings per prompt). Rechecking the same clip will not inflate the count. The report includes a cautious personal contrast suggestion after at least two reliable takes each of the front- and back-rounded vowels; if estimates overlap or vary greatly, practise the contrast again instead of assuming a detected error. Only your own recordings are compared in this map; estimates are exploratory. Reset the map or change drill/leave Sound Lab to discard the in-memory measurements.
+
+## Phase 5A — More beginner lessons
+
+Both courses now include ten lessons each. Four new practical units—Travel and transport, Shopping and clothes, Daily routines and plans, and Clarification and learning—add 64 phrases, 48 vocabulary items and 16 grammar explanations across both languages. Existing phrases, progress IDs and settings are unchanged.

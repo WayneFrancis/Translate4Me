@@ -182,3 +182,17 @@ Sound lab → Ear training plays a hidden reference from the chosen contrast set
 - [ ] Check the Sound Lab layout at your DPI. Real microphone/TTS and tone/formant behaviour on your voice require manual verification; automated tests use bounded synthesized signals and fake audio/reference services rather than claiming human speech accuracy.
 
 Sources for original coaching cues and pitch methodology: University of Texas Français interactif (close vowel contrasts), Michigan State University Elementary Chinese I (Mandarin tones), Politzer-Ahles/Zhang (third-tone sandhi), de Cheveigné & Kawahara (YIN, DOI 10.1121/1.1458024). 
+
+## Phase 4D — Personal vowel contrast map
+
+The oral-vowel sets now collect approximate F1/F2 medians from up to three most recent reliable **independent** recordings per prompted item. Rechecking the same recorded clip cannot create a second trial. The My vowel map plot uses a conventional high-to-low F2 axis and low-to-high F1 axis, with only the learner's measurements (not comparisons against another speaker's anatomy). Compare lit/lu/loup, si/su/sous or Mandarin lù/lǜ. The summary offers a cautious within-speaker contrast suggestion only after at least two reliable takes of both front-rounded and back-rounded targets. Wide within-target variation suppresses directional advice. Prompt identity is not detected pronunciation; overlapping measurements may reflect noise, neighbouring sounds or limitations. Reset vowel map, change group, or leave Sound Lab to clear all session-only measurements. This is not a calibrated phoneme classifier.
+
+Manual acceptance: in French lit/lu/loup, record and compare two separate takes each of lu and loup. Check My vowel map and the summary, recheck the same recording (count must not increase), change to another item in the group (other points remain), then Reset vowel map (clip stays). Estimates may be withheld for short/noisy/non-steady audio; don't infer wrong pronunciation from no point.
+
+## Phase 5A — Expanded practical beginner curriculum
+
+Appended four new lessons to both French and Mandarin: Travel and transport, Shopping and clothes, Daily routines and plans, Clarification and learning. The courses now contain 10 lessons and 80 phrases each, 60 vocabulary entries each and 20 grammar points each (160 phrases, 120 vocabulary entries and 40 grammar points total). Original first six lessons, phrase/vocabulary IDs and content remain unchanged. New Mandarin notes include pinyin; both courses use the existing written, listening, flashcard, assessment and spaced-review systems. New lessons are not marked learned automatically.
+
+Manual acceptance: after updating, confirm previously studied lessons and progress remain and the 4 new lessons appear at the bottom of each course. Open Travel and transport and Clarification and learning, play Listen/Slow and Google voice, try writing and vocabulary activities, view the grammar guide and complete a lesson assessment. Existing progress/review files should load without migration or reset.
+
+Automated Phase 4 build passed on Windows including real desktop SAPI synthesis to memory (Microsoft David Desktop), generated-signal pitch/resonance tests, fake reference and microphone UI tests, and persistence. Real French/Mandarin reference quality, learner measurements, UI layout and warm GPU inference remain user-machine acceptance tests.

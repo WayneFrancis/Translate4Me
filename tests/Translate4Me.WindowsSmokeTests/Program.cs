@@ -29,7 +29,12 @@ internal static class Program
 
                 Require(courses.Items.Count >= 2, "Course selector was not populated.");
                 Require(courses.SelectedItem is Course { Id: "fr-beginner" }, "French was not selected on fresh startup.");
-                Require(lessons.SelectedIndex >= 0 && phrase.Text == "Bonjour", "First French lesson was not displayed.");
+                Require(lessons.SelectedIndex >= 0 && phrase.Text == "Bonjour" && lessons.Items.Count == 10, "First French lesson or new lessons missing.");
+                lessons.SelectedIndex = 9;
+                Application.DoEvents();
+                Require(phrase.Text == "Je ne comprends pas ce mot.", "Appended French lesson did not load.");
+                lessons.SelectedIndex = 0;
+                Application.DoEvents();
                 Require(source.Items.Count > 1 && source.SelectedItem?.ToString() == "English", "Source language was not initialized.");
                 Require(target.Items.Count > 1 && target.SelectedItem?.ToString() == "French", "Target language was not initialized.");
                 Require(!target.Items.Cast<object>().Any(item => item.ToString() == "Detect language"), "Target offered automatic detection.");
@@ -53,12 +58,12 @@ internal static class Program
                 previous.PerformClick();
                 Application.DoEvents();
                 Require(phrase.Text == "你好" && mark.Text == "Mark incomplete" && bar.Value == 1 &&
-                    overview.Text.Contains("1/48 phrases learned") && lessons.Items[0]?.ToString()?.Contains("1/8") == true,
+                    overview.Text.Contains("1/80 phrases learned") && lessons.Items[0]?.ToString()?.Contains("1/8") == true,
                     "Learned phrase did not display its undo action or updated counts.");
                 mark.PerformClick();
                 Application.DoEvents();
                 Require(phrase.Text == "你好" && mark.Text == "Mark learned & next" && bar.Value == 0 &&
-                    overview.Text.Contains("0/48 phrases learned") && lessons.Items[0]?.ToString()?.Contains("0/8") == true &&
+                    overview.Text.Contains("0/80 phrases learned") && lessons.Items[0]?.ToString()?.Contains("0/8") == true &&
                     Find<Label>(form, "LearnFeedback").Text.StartsWith("Marked incomplete"),
                     "Unmark did not stay on the phrase and reset the learned count.");
                 mark.PerformClick();
@@ -461,13 +466,14 @@ internal static class Program
     {
         public int RecordCalls { get; private set; }
         public int PlayCalls { get; private set; }
+        public Func<RecordedSpeech>? RecordingFactory { get; set; }
         public IReadOnlyList<Microphone> Microphones() => [new(0, "Test microphone")];
         public async Task<RecordedSpeech> RecordAsync(int deviceNumber, CancellationToken stop)
         {
             RecordCalls++;
             try { await Task.Delay(Timeout.InfiniteTimeSpan, stop).ConfigureAwait(false); }
             catch (OperationCanceledException) { }
-            return MakeTestRecording(140);
+            return RecordingFactory?.Invoke() ?? MakeTestRecording(140);
         }
         public Task PlayAsync(RecordedSpeech recording, CancellationToken stop)
         {
@@ -484,6 +490,28 @@ internal static class Program
             short value = (short)(10000 * Math.Sin(2 * Math.PI * frequency * i / AcousticAnalysis.SampleRate));
             System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i * 2, 2), value);
         }
+        return WindowsPronunciationAudio.CreateRecording(pcm);
+    }
+
+    private static RecordedSpeech MakeResonantRecording(double f1, double f2)
+    {
+        double[] samples = new double[AcousticAnalysis.SampleRate];
+        for (int i = 0; i < samples.Length; i += 128) samples[i] = 1;
+        foreach (var (frequency, bandwidth) in new[] { (f1, 85.0), (f2, 120.0), (2800.0, 180.0) })
+        {
+            double r = Math.Exp(-Math.PI * bandwidth / AcousticAnalysis.SampleRate), a = 2 * r * Math.Cos(2 * Math.PI * frequency / AcousticAnalysis.SampleRate), b = -r * r;
+            double y1 = 0, y2 = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                double value = samples[i] + a * y1 + b * y2;
+                samples[i] = value;
+                y2 = y1; y1 = value;
+            }
+        }
+        double max = samples.Max(v => Math.Abs(v));
+        var pcm = new byte[samples.Length * 2];
+        for (int i = 0; i < samples.Length; i++)
+            System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i * 2, 2), (short)(10000 * samples[i] / max));
         return WindowsPronunciationAudio.CreateRecording(pcm);
     }
 
@@ -637,10 +665,23 @@ internal static class Program
         tabs.SelectedIndex = 6;
         group.SelectedIndex = group.Items.Cast<object>().ToList().FindIndex(g => g.ToString()!.StartsWith("French i / u / ou · lit"));
         Require(target.Text == "lit" && targets.Items.Count == 3, "French oral-vowel drills missing after course switch.");
+        var vowelMap = Find<VowelMapPlot>(form, "SoundLabVowelMap");
+        audio.RecordingFactory = () => MakeResonantRecording(550, 1650);
         Capture();
         compare.PerformClick();
         PumpUntil(() => compare.Enabled && report.Text.Contains("F1/F2 estimates"), "French vowel analysis did not complete.");
-        Require(reference.Culture == "fr-FR", "French drill used the Mandarin reference culture.");
+        Require(reference.Culture == "fr-FR" && vowelMap.Points.Single().Recordings == 1, "French vowel map or reference culture incorrect.");
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && report.Text.Contains("F1/F2 estimates"), "Rechecking same vowel failed.");
+        Require(vowelMap.Points.Single().Recordings == 1, "Same recording counted twice in vowel map.");
+        targets.SelectedIndex = 1;
+        Require(vowelMap.Points.Count == 1 && !compare.Enabled, "Vowel map did not retain independent prior target.");
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && vowelMap.Points.Count == 2, "Vowel map did not collect a second target.");
+        Find<Button>(form, "SoundLabResetVowels").PerformClick();
+        Require(vowelMap.Points.Count == 0 && compare.Enabled, "Reset vowel map lost the clip or retained measurements.");
+        audio.RecordingFactory = null;
     }
 
     private sealed class FakeRecognizer : IPronunciationRecognizer

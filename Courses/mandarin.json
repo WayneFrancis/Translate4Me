@@ -975,6 +975,666 @@
           "note": "màn."
         }
       ]
+    },
+    {
+      "id": "transport",
+      "title": "Travel and transport",
+      "goal": "Buy tickets and find your connection",
+      "explanation": "Use classifiers for tickets and vehicles, question words in their normal sentence position, and 从…到… for routes. Pinyin is shown with tone marks; 一 can change tone in natural speech.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我想买一张去上海的票。",
+          "meaning": "I'd like to buy a ticket to Shanghai.",
+          "note": "Wǒ xiǎng mǎi yì zhāng qù Shànghǎi de piào. 张 is the classifier for tickets; 去上海的 modifies 票.",
+          "acceptedMeanings": [
+            "I would like to buy a ticket to Shanghai."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "我要一张往返票。",
+          "meaning": "I'd like a return ticket.",
+          "note": "Wǒ yào yì zhāng wǎngfǎn piào. 往返 means round trip; use 请 or 谢谢 to make a service request polite.",
+          "acceptedMeanings": [
+            "I want a round-trip ticket.",
+            "I would like a return ticket."
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "火车几点出发？",
+          "meaning": "What time does the train leave?",
+          "note": "Huǒchē jǐ diǎn chūfā? 几点 asks at what clock time.",
+          "acceptedMeanings": [
+            "At what time does the train depart?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "火车从哪个站台出发？",
+          "meaning": "Which platform does the train leave from?",
+          "note": "Huǒchē cóng nǎ ge zhàntái chūfā? 从 indicates origin; 哪个 asks which.",
+          "acceptedMeanings": [
+            "From which platform does the train depart?"
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "这辆公交车到火车站吗？",
+          "meaning": "Does this bus go to the train station?",
+          "note": "Zhè liàng gōngjiāochē dào huǒchēzhàn ma? 辆 counts vehicles; 吗 forms a yes/no question.",
+          "acceptedAnswers": [
+            "这辆公共汽车到火车站吗？"
+          ],
+          "acceptedMeanings": [
+            "Does this bus go to the railway station?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "我在哪里换车？",
+          "meaning": "Where do I need to change?",
+          "note": "Wǒ zài nǎlǐ huàn chē? 换车 means change vehicles or make a connection.",
+          "acceptedAnswers": [
+            "我在哪儿换车？"
+          ],
+          "acceptedMeanings": [
+            "Where do I have to change?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "我在下一站下车。",
+          "meaning": "I'm getting off at the next stop.",
+          "note": "Wǒ zài xià yí zhàn xià chē. 下一站 is the next stop; 下车 means get off.",
+          "acceptedMeanings": [
+            "I get off at the next stop."
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "路上要多久？",
+          "meaning": "How long does the journey take?",
+          "note": "Lùshang yào duō jiǔ? 多久 asks how long; 要 can express time required.",
+          "acceptedMeanings": [
+            "How long is the trip?"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "From one place to another",
+          "explanation": "从 indicates origin and 到 indicates destination. Keep question words in their normal position.",
+          "examples": [
+            {
+              "text": "火车从北京到上海。",
+              "meaning": "The train goes from Beijing to Shanghai."
+            },
+            {
+              "text": "从哪个站台出发？",
+              "meaning": "Which platform do we leave from?"
+            }
+          ]
+        },
+        {
+          "title": "Classifiers and time questions",
+          "explanation": "Use 张 for flat items such as tickets and 辆 for vehicles. 几点 asks for time on the clock; 多久 asks for duration.",
+          "examples": [
+            {
+              "text": "一张票",
+              "meaning": "one ticket"
+            },
+            {
+              "text": "这辆公交车几点出发？",
+              "meaning": "What time does this bus leave?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "票",
+          "meaning": "ticket",
+          "note": "Piào. Classifier: 张."
+        },
+        {
+          "id": "v02",
+          "text": "火车站",
+          "meaning": "railway station",
+          "note": "Huǒchēzhàn.",
+          "acceptedMeanings": [
+            "train station"
+          ]
+        },
+        {
+          "id": "v03",
+          "text": "站台",
+          "meaning": "platform",
+          "note": "Zhàntái. Railway platform."
+        },
+        {
+          "id": "v04",
+          "text": "公交车",
+          "meaning": "bus",
+          "note": "Gōngjiāochē. Classifier: 辆.",
+          "acceptedAnswers": [
+            "公共汽车"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "换车",
+          "meaning": "to change vehicles",
+          "note": "Huàn chē. Transfer to another vehicle.",
+          "acceptedMeanings": [
+            "to transfer",
+            "to change trains"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "往返票",
+          "meaning": "return ticket",
+          "note": "Wǎngfǎn piào.",
+          "acceptedMeanings": [
+            "round-trip ticket"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping and clothes",
+      "goal": "Ask about prices, sizes and payments",
+      "explanation": "Use 多少 for prices, 可以 for permission, and 一点 to soften a comparison or request. Questions can use 吗 or a question word, not usually both together.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "这个多少钱？",
+          "meaning": "How much is this?",
+          "note": "Zhè ge duōshao qián? 多少钱 asks the price; 吗 is not needed.",
+          "acceptedMeanings": [
+            "How much does this cost?"
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "有大一点的吗？",
+          "meaning": "Do you have a larger one?",
+          "note": "Yǒu dà yìdiǎn de ma? 的 can stand for a previously mentioned noun.",
+          "acceptedMeanings": [
+            "Do you have a bigger one?"
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "我可以试穿吗？",
+          "meaning": "Can I try it on?",
+          "note": "Wǒ kěyǐ shìchuān ma? 试穿 refers to trying on clothing.",
+          "acceptedMeanings": [
+            "May I try it on?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "我更喜欢这个。",
+          "meaning": "I prefer this one.",
+          "note": "Wǒ gèng xǐhuan zhè ge. 更 means more in a comparison.",
+          "acceptedMeanings": [
+            "I like this one better."
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "这个对我来说太贵了。",
+          "meaning": "This is too expensive for me.",
+          "note": "Zhè ge duì wǒ lái shuō tài guì le. 太…了 expresses excess.",
+          "acceptedAnswers": [
+            "对我来说，这个太贵了。"
+          ],
+          "acceptedMeanings": [
+            "It's too expensive for me."
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "可以刷卡吗？",
+          "meaning": "Can I pay by card?",
+          "note": "Kěyǐ shuākǎ ma? 刷卡 commonly refers to paying with a card.",
+          "acceptedAnswers": [
+            "我可以刷卡吗？"
+          ],
+          "acceptedMeanings": [
+            "May I pay by card?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "可以给我一张收据吗？",
+          "meaning": "Can I have a receipt?",
+          "note": "Kěyǐ gěi wǒ yì zhāng shōujù ma? 收据 means receipt; 张 counts it.",
+          "acceptedMeanings": [
+            "Can you give me a receipt?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "这个可以换吗？",
+          "meaning": "Can I exchange this?",
+          "note": "Zhè ge kěyǐ huàn ma? 换 means change or exchange.",
+          "acceptedAnswers": [
+            "我可以换这个吗？"
+          ],
+          "acceptedMeanings": [
+            "Can I exchange it?"
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Prices and comparisons",
+          "explanation": "多少 asks how much or how many. 更 + adjective or verb expresses a stronger comparison, and adjective + 一点 means a little more of that quality.",
+          "examples": [
+            {
+              "text": "这个多少钱？",
+              "meaning": "How much is this?"
+            },
+            {
+              "text": "我想要大一点的。",
+              "meaning": "I'd like a slightly bigger one."
+            }
+          ]
+        },
+        {
+          "title": "Permission and direct requests",
+          "explanation": "可以 + verb asks or gives permission. Add 吗 for a yes/no question. 给 + recipient introduces the person receiving something.",
+          "examples": [
+            {
+              "text": "可以试穿吗？",
+              "meaning": "May I try it on?"
+            },
+            {
+              "text": "可以给我一张收据吗？",
+              "meaning": "Can you give me a receipt?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "多少钱",
+          "meaning": "how much money",
+          "note": "Duōshao qián. Common price question.",
+          "acceptedMeanings": [
+            "how much"
+          ]
+        },
+        {
+          "id": "v02",
+          "text": "贵",
+          "meaning": "expensive",
+          "note": "Guì. Contrast 便宜 (piányi), inexpensive."
+        },
+        {
+          "id": "v03",
+          "text": "大小",
+          "meaning": "size",
+          "note": "Dàxiǎo. Literally big-small."
+        },
+        {
+          "id": "v04",
+          "text": "试穿",
+          "meaning": "to try on clothes",
+          "note": "Shìchuān.",
+          "acceptedMeanings": [
+            "to try on"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "刷卡",
+          "meaning": "to pay by card",
+          "note": "Shuākǎ."
+        },
+        {
+          "id": "v06",
+          "text": "收据",
+          "meaning": "receipt",
+          "note": "Shōujù. Classifier: 张."
+        }
+      ]
+    },
+    {
+      "id": "daily-routine",
+      "title": "Daily routines and plans",
+      "goal": "Describe your day and make plans",
+      "explanation": "Time expressions usually come before the verb or before the subject. Use 打算 for plans and 在家 for activities at home.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我早上七点起床。",
+          "meaning": "I get up at seven in the morning.",
+          "note": "Wǒ zǎoshang qī diǎn qǐchuáng. Time phrase comes before the verb.",
+          "acceptedMeanings": [
+            "I get up at seven o'clock in the morning."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "我在家吃早饭。",
+          "meaning": "I have breakfast at home.",
+          "note": "Wǒ zài jiā chī zǎofàn. 在家 gives the location before the action.",
+          "acceptedMeanings": [
+            "I eat breakfast at home."
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "我坐公交车去上班。",
+          "meaning": "I go to work by bus.",
+          "note": "Wǒ zuò gōngjiāochē qù shàngbān. 坐 + vehicle expresses how you travel.",
+          "acceptedAnswers": [
+            "我坐公共汽车去上班。"
+          ],
+          "acceptedMeanings": [
+            "I travel to work by bus."
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "我下午五点下班。",
+          "meaning": "I finish work at five in the afternoon.",
+          "note": "Wǒ xiàwǔ wǔ diǎn xiàbān. 下班 means finish work or leave work.",
+          "acceptedMeanings": [
+            "I finish work at five p.m."
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "你今晚做什么？",
+          "meaning": "What are you doing tonight?",
+          "note": "Nǐ jīnwǎn zuò shénme? Question word 什么 occupies the normal object position.",
+          "acceptedAnswers": [
+            "你今天晚上做什么？"
+          ],
+          "acceptedMeanings": [
+            "What are you doing this evening?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "我打算去见朋友。",
+          "meaning": "I'm planning to meet a friend.",
+          "note": "Wǒ dǎsuàn qù jiàn péngyou. 朋友 can refer to one or more friends without explicit number.",
+          "acceptedMeanings": [
+            "I'm planning to meet some friends.",
+            "I plan to meet a friend."
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "我们几点见面？",
+          "meaning": "What time are we meeting?",
+          "note": "Wǒmen jǐ diǎn jiànmiàn? 见面 means meet face to face.",
+          "acceptedMeanings": [
+            "When are we meeting?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "我明天没空。",
+          "meaning": "I'm not free tomorrow.",
+          "note": "Wǒ míngtiān méi kòng. 没空 means not have free time; 空 is fourth tone here.",
+          "acceptedMeanings": [
+            "I'm not available tomorrow."
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Time and place before the action",
+          "explanation": "Mandarin normally places time and location phrases before the main action. A time phrase can also appear at the start of the sentence.",
+          "examples": [
+            {
+              "text": "我早上七点起床。",
+              "meaning": "I get up at seven in the morning."
+            },
+            {
+              "text": "我在家吃早饭。",
+              "meaning": "I eat breakfast at home."
+            }
+          ]
+        },
+        {
+          "title": "Plans and availability",
+          "explanation": "打算 + verb expresses an intention. 有空 means to have free time; 没空 means not to be free.",
+          "examples": [
+            {
+              "text": "我打算去见朋友。",
+              "meaning": "I plan to meet a friend."
+            },
+            {
+              "text": "你明天有空吗？",
+              "meaning": "Are you free tomorrow?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "起床",
+          "meaning": "to get up",
+          "note": "Qǐchuáng."
+        },
+        {
+          "id": "v02",
+          "text": "早饭",
+          "meaning": "breakfast",
+          "note": "Zǎofàn."
+        },
+        {
+          "id": "v03",
+          "text": "上班",
+          "meaning": "to go to work",
+          "note": "Shàngbān.",
+          "acceptedMeanings": [
+            "to work"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "下班",
+          "meaning": "to finish work",
+          "note": "Xiàbān.",
+          "acceptedMeanings": [
+            "to get off work"
+          ]
+        },
+        {
+          "id": "v05",
+          "text": "今晚",
+          "meaning": "tonight",
+          "note": "Jīnwǎn.",
+          "acceptedMeanings": [
+            "this evening"
+          ]
+        },
+        {
+          "id": "v06",
+          "text": "有空",
+          "meaning": "to be free",
+          "note": "Yǒu kòng. 空 is fourth tone here.",
+          "acceptedMeanings": [
+            "to have free time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clarification",
+      "title": "Clarification and learning",
+      "goal": "Ask people to explain, repeat or help you pronounce words",
+      "explanation": "Use 您 for a polite listener, 能 for ability or a request, and 怎么 to ask how. 得 after a verb introduces a description of how the action is performed.",
+      "phrases": [
+        {
+          "id": "p01",
+          "text": "我不懂这个词。",
+          "meaning": "I don't understand this word.",
+          "note": "Wǒ bù dǒng zhè ge cí. 懂 means understand.",
+          "acceptedMeanings": [
+            "I do not understand this word."
+          ]
+        },
+        {
+          "id": "p02",
+          "text": "您能说得再慢一点吗？",
+          "meaning": "Could you speak a little more slowly?",
+          "note": "Nín néng shuō de zài màn yìdiǎn ma? 得 introduces the description of how to speak.",
+          "acceptedAnswers": [
+            "您能再说慢一点吗？"
+          ],
+          "acceptedMeanings": [
+            "Can you speak a bit more slowly?"
+          ]
+        },
+        {
+          "id": "p03",
+          "text": "这个字怎么写？",
+          "meaning": "How do you write this character?",
+          "note": "Zhè ge zì zěnme xiě? 字 is a written character; 词 is a word.",
+          "acceptedMeanings": [
+            "How is this character written?"
+          ]
+        },
+        {
+          "id": "p04",
+          "text": "这是什么意思？",
+          "meaning": "What does this mean?",
+          "note": "Zhè shì shénme yìsi? 什么 asks what; 意思 means meaning.",
+          "acceptedMeanings": [
+            "What is the meaning of this?"
+          ]
+        },
+        {
+          "id": "p05",
+          "text": "这个词怎么读？",
+          "meaning": "How do you pronounce this word?",
+          "note": "Zhè ge cí zěnme dú? 读 can mean read aloud or pronounce.",
+          "acceptedMeanings": [
+            "How is this word read?"
+          ]
+        },
+        {
+          "id": "p06",
+          "text": "您能举个例子吗？",
+          "meaning": "Could you give an example?",
+          "note": "Nín néng jǔ ge lìzi ma? 举例子 means give an example.",
+          "acceptedAnswers": [
+            "您能举一个例子吗？"
+          ],
+          "acceptedMeanings": [
+            "Can you give an example?"
+          ]
+        },
+        {
+          "id": "p07",
+          "text": "我这个词读得对吗？",
+          "meaning": "Did I pronounce this word correctly?",
+          "note": "Wǒ zhè ge cí dú de duì ma? 得 introduces a description of how the word was read.",
+          "acceptedMeanings": [
+            "Am I pronouncing this word correctly?"
+          ]
+        },
+        {
+          "id": "p08",
+          "text": "我正在学中文。",
+          "meaning": "I'm learning Chinese.",
+          "note": "Wǒ zhèngzài xué Zhōngwén. 正在 marks an ongoing activity.",
+          "acceptedAnswers": [
+            "我在学中文。",
+            "我正在学汉语。"
+          ],
+          "acceptedMeanings": [
+            "I am learning Chinese.",
+            "I'm learning Mandarin."
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "Questions with 怎么 and 什么",
+          "explanation": "怎么 appears before the verb to ask how it is done. 什么 replaces the unknown thing in its normal grammatical position.",
+          "examples": [
+            {
+              "text": "这个字怎么写？",
+              "meaning": "How do you write this character?"
+            },
+            {
+              "text": "这是什么意思？",
+              "meaning": "What does this mean?"
+            }
+          ]
+        },
+        {
+          "title": "Describing how an action is performed",
+          "explanation": "Verb + 得 + description can express manner or quality. 能…吗 is useful for a polite request.",
+          "examples": [
+            {
+              "text": "您能说得再慢一点吗？",
+              "meaning": "Could you speak a little more slowly?"
+            },
+            {
+              "text": "我读得对吗？",
+              "meaning": "Did I read it correctly?"
+            }
+          ]
+        }
+      ],
+      "vocabulary": [
+        {
+          "id": "v01",
+          "text": "词",
+          "meaning": "word",
+          "note": "Cí. Written character is 字 (zì)."
+        },
+        {
+          "id": "v02",
+          "text": "懂",
+          "meaning": "to understand",
+          "note": "Dǒng."
+        },
+        {
+          "id": "v03",
+          "text": "慢",
+          "meaning": "slow",
+          "note": "Màn.",
+          "acceptedMeanings": [
+            "slowly"
+          ]
+        },
+        {
+          "id": "v04",
+          "text": "写",
+          "meaning": "to write",
+          "note": "Xiě."
+        },
+        {
+          "id": "v05",
+          "text": "读",
+          "meaning": "to read / pronounce",
+          "note": "Dú."
+        },
+        {
+          "id": "v06",
+          "text": "例子",
+          "meaning": "example",
+          "note": "Lìzi."
+        }
+      ]
     }
   ]
 }

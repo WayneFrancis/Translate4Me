@@ -3,7 +3,7 @@ namespace Translate4Me.Core;
 public enum MandarinTone { First = 1, Second = 2, Third = 3, Fourth = 4 }
 
 public sealed record SoundTarget(string Id, string Text, string Reading, string Meaning, string Cue,
-    MandarinTone? Tone = null, bool EstimateVowel = false)
+    MandarinTone? Tone = null, bool EstimateVowel = false, VowelRole? Role = null)
 {
     public string Display => string.IsNullOrWhiteSpace(Reading) ? Text : $"{Text} · {Reading}";
     public override string ToString() => Display;
@@ -23,16 +23,16 @@ public static class SoundDrills
         new("fr-vowels-l", "fr-FR", "French i / u / ou · lit, lu, loup",
             "Contrast three close vowels. Keep the vowel steady rather than sliding between sounds.",
             [
-                new("lit", "lit", "/li/", "bed", "Keep the tongue high and forward, lips unrounded. Avoid turning the vowel into a glide.", EstimateVowel: true),
-                new("lu", "lu", "/ly/", "read (past participle)", "Start with the tongue position of /i/, then round the lips without pulling the tongue back. Compare with loup.", EstimateVowel: true),
-                new("loup", "loup", "/lu/", "wolf", "Round the lips and move the tongue back for /u/. The final p is silent. Compare with lu.", EstimateVowel: true)
+                new("lit", "lit", "/li/", "bed", "Keep the tongue high and forward, lips unrounded. Avoid turning the vowel into a glide.", EstimateVowel: true, Role: VowelRole.FrontUnrounded),
+                new("lu", "lu", "/ly/", "read (past participle)", "Start with the tongue position of /i/, then round the lips without pulling the tongue back. Compare with loup.", EstimateVowel: true, Role: VowelRole.FrontRounded),
+                new("loup", "loup", "/lu/", "wolf", "Round the lips and move the tongue back for /u/. The final p is silent. Compare with lu.", EstimateVowel: true, Role: VowelRole.BackRounded)
             ]),
         new("fr-vowels-s", "fr-FR", "French i / u / ou · si, su, sous",
             "The consonant stays the same. Listen for the vowel alone.",
             [
-                new("si", "si", "/si/", "if", "Keep the tongue forward and the lips unrounded. Make a single steady vowel.", EstimateVowel: true),
-                new("su", "su", "/sy/", "known (past participle)", "Round the lips while keeping the high front tongue position of si.", EstimateVowel: true),
-                new("sous", "sous", "/su/", "under", "Use the rounded back vowel. The final s is silent here.", EstimateVowel: true)
+                new("si", "si", "/si/", "if", "Keep the tongue forward and the lips unrounded. Make a single steady vowel.", EstimateVowel: true, Role: VowelRole.FrontUnrounded),
+                new("su", "su", "/sy/", "known (past participle)", "Round the lips while keeping the high front tongue position of si.", EstimateVowel: true, Role: VowelRole.FrontRounded),
+                new("sous", "sous", "/su/", "under", "Use the rounded back vowel. The final s is silent here.", EstimateVowel: true, Role: VowelRole.BackRounded)
             ]),
         new("fr-nasals", "fr-FR", "Nasal vowels · bain, banc, bon",
             "Compare nasal vowel quality without adding an English-style final n. Vowel qualities vary by region.",
@@ -103,8 +103,8 @@ public static class SoundDrills
         new("zh-u-umlaut", "zh-CN", "Mandarin finals · u / ü",
             "The words share the initial l and fourth tone. Distinguish the back and front rounded vowels.",
             [
-                new("lu4", "路", "lù", "road", "Round the lips and keep the tongue toward the back for u.", EstimateVowel: true),
-                new("lv4", "绿", "lǜ", "green", "Keep the tongue high and forward as for i while rounding the lips for ü; use the falling tone.", EstimateVowel: true)
+                new("lu4", "路", "lù", "road", "Round the lips and keep the tongue toward the back for u.", EstimateVowel: true, Role: VowelRole.BackRounded),
+                new("lv4", "绿", "lǜ", "green", "Keep the tongue high and forward as for i while rounding the lips for ü; use the falling tone.", EstimateVowel: true, Role: VowelRole.FrontRounded)
             ]),
         new("zh-tone-context", "zh-CN", "Mandarin tones in phrases",
             "Connected-speech tones change with context; do not apply an isolated-tone contour test to these phrases.",

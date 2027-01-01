@@ -31,6 +31,14 @@ internal sealed partial class MainForm
         ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Paper, ForeColor = Ink, Font = new Font("Segoe UI", 10) };
     private readonly Label _labStatus = LabelOf("", 10, Accent);
     private readonly AcousticPlot _labPlot = new();
+    private readonly VowelMapPlot _labVowelPlot = new();
+    private readonly TabControl _labChartTabs = new() { Name = "SoundLabChartTabs", Dock = DockStyle.Fill };
+    private readonly TabPage _labPitchPage = new("Pitch and energy");
+    private readonly TabPage _labVowelPage = new("My vowel map");
+    private readonly Button _labResetVowels = ButtonOf("Reset vowel map");
+    private readonly VowelContrastSession _labVowels = new();
+    private string _labBaseReport = "";
+    private long _labRecordingId;
     private readonly TextBox _labReport = new() { Name = "SoundLabReport", Dock = DockStyle.Fill, Multiline = true, ReadOnly = true,
         ScrollBars = ScrollBars.Vertical, Font = new Font("Segoe UI", 10), BackColor = Paper, ForeColor = Ink };
 
@@ -83,6 +91,7 @@ internal sealed partial class MainForm
         _labCompare.Name = "SoundLabCompare";
         _labDiscard.Name = "SoundLabDiscard";
         _labCheckWords.Name = "SoundLabCheckWords";
+        _labResetVowels.Name = "SoundLabResetVowels";
         _earNext.Name = "EarTrainingNext";
         _earListen.Name = "EarTrainingListen";
         _earStop.Name = "EarTrainingStop";
@@ -98,18 +107,20 @@ internal sealed partial class MainForm
         coach.Padding = new Padding(12);
         coach.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240));
         coach.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var side = Grid(1, 4, Paper);
+        var side = Grid(1, 5, Paper);
         side.Padding = new Padding(10);
         side.Margin = new Padding(0, 0, 10, 0);
         side.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
         side.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         side.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
+        side.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         side.Controls.Add(LabelOf("Choose a sound or phrase", 11, Ink, true), 0, 0);
         side.Controls.Add(_labGroup, 0, 1);
         _labTargets.ItemHeight = 32;
         side.Controls.Add(_labTargets, 0, 2);
         side.Controls.Add(_labGroupNote, 0, 3);
+        side.Controls.Add(Flow(_labResetVowels), 0, 4);
         coach.Controls.Add(side, 0, 0);
 
         var panel = Grid(1, 7, Paper);
@@ -132,7 +143,10 @@ internal sealed partial class MainForm
         var results = Grid(1, 2, Paper);
         results.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
         results.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
-        results.Controls.Add(_labPlot, 0, 0);
+        _labPitchPage.Controls.Add(_labPlot);
+        _labVowelPage.Controls.Add(_labVowelPlot);
+        _labChartTabs.TabPages.AddRange([_labPitchPage, _labVowelPage]);
+        results.Controls.Add(_labChartTabs, 0, 0);
         _labMeasurementsPage.Controls.Add(_labReport);
         _labWordsPage.Controls.Add(_labTranscript);
         _labResultsTabs.TabPages.AddRange([_labMeasurementsPage, _labWordsPage]);
@@ -188,11 +202,19 @@ internal sealed partial class MainForm
         _labPlay.Click += async (_, _) => await PlayLabRecording();
         _labCompare.Click += async (_, _) => await CompareLabSounds();
         _labCheckWords.Click += async (_, _) => await CheckLabWords();
+        _labResetVowels.Click += (_, _) =>
+        {
+            _labVowels.Reset((_labGroup.SelectedItem as LabGroup)?.Drill);
+            UpdateVowelMap();
+            _labStatus.Text = "Vowel map reset. Current recording is retained.";
+            RefreshSoundLabButtons();
+        };
         _labDiscard.Click += (_, _) =>
         {
             _labRecording = null;
             _labPlot.ShowProfiles(null, null);
-            _labReport.Clear();
+            _labBaseReport = "";
+            UpdateVowelMap();
             _labTranscript.Clear();
             _labStatus.Text = "Recording discarded.";
             RefreshSoundLabButtons();
@@ -251,6 +273,7 @@ internal sealed partial class MainForm
     {
         if (!_labShown) return;
         _labShown = false;
+        _labVowels.Reset(null);
         ClearLabAudio();
         ResetEarQuestion();
         if (_tabs.SelectedTab != _pronTab && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
@@ -261,6 +284,7 @@ internal sealed partial class MainForm
     {
         ClearLabAudio();
         var group = (_labGroup.SelectedItem as LabGroup)?.Drill;
+        _labVowels.Reset(group);
         _labLoading = true;
         try
         {
@@ -282,6 +306,7 @@ internal sealed partial class MainForm
         _labTargetReading.Text = target is null ? "" : string.Join("  ·  ", new[] { target.Reading, target.Meaning }.Where(x => !string.IsNullOrWhiteSpace(x)));
         _labCue.Text = target?.Cue ?? "";
         _labStatus.Text = "Listen to a reference, record yourself, then compare. No accent or phoneme score.";
+        UpdateVowelMap();
     }
 
     private void RefreshLabMics()
@@ -309,7 +334,8 @@ internal sealed partial class MainForm
         _labRecording = null;
         _labReference = null;
         _labPlot.ShowProfiles(null, null);
-        _labReport.Clear();
+        _labBaseReport = "";
+        UpdateVowelMap();
         _labTranscript.Clear();
         StopLabOperation();
     }
@@ -333,6 +359,7 @@ internal sealed partial class MainForm
         bool idle = LabIdle, coach = idle && _labModes.SelectedTab == _labCoachPage, ear = idle && _labModes.SelectedTab == _labEarPage;
         _labGroup.Enabled = _labTargets.Enabled = _labMic.Enabled = _labRefresh.Enabled = coach;
         _labReferenceListen.Enabled = coach && LabTarget is not null;
+        _labResetVowels.Enabled = coach && _labVowelPlot.Points.Count > 0;
         _labRecord.Enabled = coach && LabTarget is not null && _labMic.SelectedItem is Microphone;
         _labPlay.Enabled = _labCompare.Enabled = _labDiscard.Enabled = _labCheckWords.Enabled = coach && _labRecording is not null;
         _labStop.Enabled = _labShown && _labOperation is not null && _labKind != LabOperation.EarListen && !_labStopping;
@@ -379,13 +406,15 @@ internal sealed partial class MainForm
     {
         if (!LabIdle || _labMic.SelectedItem is not Microphone mic || LabTarget is null) return Task.CompletedTask;
         _labRecording = null;
-        _labReport.Clear();
+        _labBaseReport = "";
+        UpdateVowelMap();
         _labTranscript.Clear();
         _labPlot.ShowProfiles(null, null);
         return RunLabOperation(LabOperation.Record, "Recording… say the target, then Stop recording (20-second limit).",
             stop => _pronAudio.RecordAsync(mic.Number, stop), (clip, _) =>
             {
                 _labRecording = clip;
+                _labRecordingId++;
                 _labStatus.Text = $"Recorded {clip.Duration.TotalSeconds:0.0}s. Play your recording or compare sounds.";
             });
     }
@@ -409,8 +438,11 @@ internal sealed partial class MainForm
         var cached = _labReference;
         var culture = _course.SpeechCulture;
         var preference = LabVoicePreference();
+        var group = (_labGroup.SelectedItem as LabGroup)?.Drill;
+        long recordingId = _labRecordingId;
         _labPlot.ShowProfiles(null, null);
-        _labReport.Clear();
+        _labBaseReport = "";
+        UpdateVowelMap();
         _labResultsTabs.SelectedTab = _labMeasurementsPage;
         return RunLabOperation(LabOperation.Compare, "Measuring local audio and reference…", async stop =>
         {
@@ -432,11 +464,30 @@ internal sealed partial class MainForm
             if (stop.IsCancellationRequested) { _labStatus.Text = "Comparison cancelled."; return; }
             _labReference = result.Reference;
             _labPlot.ShowProfiles(result.Learner, result.ReferenceProfile);
-            _labReport.Text = AcousticFeedback.Describe(target, result.Learner, result.ReferenceProfile, result.ReferenceIssue);
+            _labBaseReport = AcousticFeedback.Describe(target, result.Learner, result.ReferenceProfile, result.ReferenceIssue);
+            if (group is not null && target.EstimateVowel) _labVowels.Record(group, target, recordingId, result.Learner.Vowel);
+            UpdateVowelMap();
             var name = result.Reference?.VoiceName;
             _labStatus.Text = name is null ? "Your recording analysed; reference unavailable. See details."
                 : $"Comparison ready · reference: {name} · pitch and energy are shown on normalized time axes.";
         });
+    }
+
+    private void UpdateVowelMap()
+    {
+        var drill = (_labGroup.SelectedItem as LabGroup)?.Drill;
+        var points = _labVowels.Points(drill);
+        _labVowelPlot.ShowPoints(points);
+        var lines = new List<string>();
+        if (!string.IsNullOrWhiteSpace(_labBaseReport)) lines.Add(_labBaseReport);
+        if (_labShown && drill?.Targets.Any(t => t.EstimateVowel) == true)
+        {
+            lines.Add("Personal vowel map (current drill; prompted sounds, not detected phonemes):");
+            foreach (var point in points)
+                lines.Add($"• {point.Target.Display}: F1/F2 {point.F1Hz:0}/{point.F2Hz:0} Hz · {point.Recordings} separate recording(s).");
+            lines.Add(_labVowels.Suggestion(drill));
+        }
+        _labReport.Text = string.Join(Environment.NewLine + Environment.NewLine, lines);
     }
 
     private Task CheckLabWords()

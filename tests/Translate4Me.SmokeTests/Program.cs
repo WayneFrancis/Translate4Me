@@ -5,7 +5,9 @@ Require(courses.Any(c => c.TargetLanguage == "fr"), "French course missing");
 Require(courses.Any(c => c.TargetLanguage == "zh-CN"), "Mandarin course missing");
 foreach (var course in courses)
 {
-    Require(course.Lessons.Count >= 6, $"{course.Id}: course too short");
+    Require(course.Lessons.Count >= 10, $"{course.Id}: course too short");
+    Require(course.Lessons.Take(6).Select(l => l.Id).SequenceEqual(new[] { "greetings", "introductions", "numbers", "cafe", "directions", "conversation" }), $"{course.Id}: existing lesson IDs moved");
+    Require(new[] { "transport", "shopping", "daily-routine", "clarification" }.All(id => course.Lessons.Any(l => l.Id == id)), $"{course.Id}: expanded curriculum missing");
     Require(course.Lessons.All(l => l.Phrases.Count >= 8), $"{course.Id}: lesson too short");
     Require(course.Lessons.All(l => l.Grammar is { Count: >= 2 } && l.Vocabulary is { Count: >= 6 }),
         $"{course.Id}: grammar or vocabulary missing");
@@ -275,6 +277,24 @@ Require(drillGroups.Count >= 12 && drillGroups.Select(g => g.Id).Distinct().Coun
     "Invalid sound drill catalogue.");
 Require(SoundDrills.ForCulture("fr-FR").Count >= 5 && SoundDrills.ForCulture("zh-CN").Count >= 5 &&
     SoundDrills.ForCulture("en-US").Count == 0, "Sound drill culture filtering incorrect.");
+var vowelDrill = SoundDrills.All.Single(g => g.Id == "fr-vowels-l");
+var frontRounded = vowelDrill.Targets.Single(t => t.Role == VowelRole.FrontRounded);
+var backRounded = vowelDrill.Targets.Single(t => t.Role == VowelRole.BackRounded);
+var contrast = new VowelContrastSession();
+contrast.Reset(vowelDrill);
+contrast.Record(vowelDrill, frontRounded, 1, new(380, 1800, 8));
+contrast.Record(vowelDrill, frontRounded, 1, new(380, 1800, 8));
+Require(contrast.Points(vowelDrill).Single().Recordings == 1 && contrast.Suggestion(vowelDrill).Contains("two separate"),
+    "Repeating a comparison was counted as a new independent vowel recording.");
+contrast.Record(vowelDrill, frontRounded, 2, new(390, 1840, 8));
+contrast.Record(vowelDrill, backRounded, 3, new(410, 1750, 8));
+contrast.Record(vowelDrill, backRounded, 4, new(400, 1740, 8));
+Require(contrast.Points(vowelDrill).Count == 2 && contrast.Suggestion(vowelDrill).Contains("similar estimated F2") &&
+    contrast.Suggestion(vowelDrill).Contains("measurement uncertainty"), "Within-speaker contrast did not provide a qualified observation.");
+contrast.Record(vowelDrill, backRounded, 5, new(400, 800, 8));
+Require(contrast.Suggestion(vowelDrill).Contains("vary between your takes"), "Unstable vowel estimates were treated as reliable.");
+contrast.Reset(vowelDrill);
+Require(contrast.Points(vowelDrill).Count == 0, "Vowel session reset retained old measurements.");
 var tones = SoundDrills.All.Single(g => g.Id == "zh-ma-tones");
 Require(tones.Targets.Select(t => t.Tone).Distinct().Count() == 4, "Mandarin four-tone drill incomplete.");
 var soundProgress = new CourseProgress();
@@ -303,7 +323,7 @@ try
 }
 finally { Directory.Delete(Path.GetDirectoryName(soundFile)!, true); }
 
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences, acoustic pitch/timing and vowel resonance, sound listening schedules and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences, acoustic pitch/timing, vowel resonance and independent contrast trials, sound listening schedules and progress persistence.");
 
 static void Require(bool condition, string message)
 {
