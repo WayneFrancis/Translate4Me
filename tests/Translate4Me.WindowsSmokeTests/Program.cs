@@ -336,6 +336,24 @@ internal static class Program
                     "Whisper did not recognize independently of Windows.");
                 Require(fakeWhisper.Culture == "zh-CN" && fakeWhisper.ReceivedSettings?.Model == WhisperModel.Medium,
                     "Whisper received incorrect settings or target language.");
+                var detectGpus = Find<Button>(restored, "WhisperDetectGpus");
+                var gpu = Find<ComboBox>(restored, "WhisperGpuDevice");
+                var keepModel = Find<CheckBox>(restored, "WhisperKeepLoaded");
+                var releaseModel = Find<Button>(restored, "WhisperRelease");
+                Require(releaseModel.Enabled && fakeWhisper.WorkerRunning, "Loaded model could not be explicitly released.");
+                detectGpus.PerformClick();
+                PumpUntil(() => gpu.Items.Count == 2 && analyze.Enabled, "Named Vulkan devices not detected.");
+                Require(gpu.SelectedItem is WhisperGpuDevice { Index: 0, Name: "Test GPU A" },
+                    "GPU discovery changed the selected device.");
+                gpu.SelectedIndex = 1;
+                Require(!fakeWhisper.WorkerRunning && replay.Enabled && analyze.Enabled, "GPU change did not release worker or retain recording.");
+                analyze.PerformClick();
+                PumpUntil(() => releaseModel.Enabled && resultText.Text.Contains("Recognized text matches"), "Worker not restarted on selected GPU.");
+                Require(fakeWhisper.ReceivedSettings?.GpuDevice == 1, "Named GPU did not preserve Vulkan index.");
+                releaseModel.PerformClick();
+                Require(!fakeWhisper.WorkerRunning && replay.Enabled && analyze.Enabled, "Explicit release discarded recording or kept worker.");
+                analyze.PerformClick();
+                PumpUntil(() => releaseModel.Enabled && resultText.Text.Contains("Recognized text matches"), "Worker did not reload after explicit release.");
                 fakeRecognizer.Available = true;
                 fakeRecognizer.Defer = false;
                 engine.SelectedIndex = 2;
@@ -343,6 +361,7 @@ internal static class Program
                 analyze.PerformClick();
                 PumpUntil(() => resultText.Text.Contains("=== Windows Speech") && resultText.Text.Contains("=== Whisper Medium") && record.Enabled,
                     "Comparison did not show both results.");
+                Require(fakeWhisper.WorkerRunning && resultText.Text.Contains("Model: reused"), "Comparison unnecessarily replaced loaded worker.");
                 Require(ReferenceEquals(fakeRecognizer.LastRecording, fakeWhisper.LastRecording) &&
                     resultText.Text.Contains("Recognized: 你好") && resultText.Text.Contains("Recognized: 您好"),
                     "Engines did not receive exactly the same recording or their separate transcripts were lost.");
@@ -354,18 +373,40 @@ internal static class Program
                 var preferences = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().Recognition;
                 Require(preferences is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Medium, UseGpu: false },
                     "Recognition preference did not save.");
+                fakeWhisper.Fail = false;
+                analyze.PerformClick();
+                PumpUntil(() => releaseModel.Enabled && resultText.Text.Contains("Recognized: 您好"), "CPU session did not restart.");
                 discard.PerformClick();
                 PumpUntil(() => !replay.Enabled && !analyze.Enabled && !discard.Enabled, "Discard retained recording.");
                 Require(status.Text == "Recording discarded.", "Discard did not display its final status.");
+                Require(fakeWhisper.WorkerRunning, "Discard alone unnecessarily unloaded the model.");
+                keepModel.Checked = true;
+                restoredTabs.SelectedIndex = 0;
+                Require(fakeWhisper.WorkerRunning, "Keep-loaded choice did not retain worker outside tab.");
+                restoredTabs.SelectedIndex = 5;
+                Require(new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().Recognition.KeepWhisperLoaded,
+                    "Keep-loaded preference was not persisted.");
+                keepModel.Checked = false;
+                restoredTabs.SelectedIndex = 0;
+                Require(!fakeWhisper.WorkerRunning, "Default tab exit did not release worker.");
+                restoredTabs.SelectedIndex = 5;
+                record.PerformClick();
+                PumpUntil(() => stop.Enabled, "Recording after releasing worker failed.");
+                stop.PerformClick();
+                PumpUntil(() => analyze.Enabled, "Recording after releasing worker did not finalize.");
+                analyze.PerformClick();
+                PumpUntil(() => releaseModel.Enabled, "Worker did not load after returning to tab.");
+                keepModel.Checked = true;
                 var afterSpeech = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
                 Require(!afterSpeech.IsComplete("greetings", "p01") &&
                     afterSpeech.FindReview("greetings", "p01")!.Attempts == saved.FindReview("greetings", "p01")!.Attempts &&
                     afterSpeech.Assessments["greetings"].Attempts == saved.Assessments["greetings"].Attempts,
                     "Pronunciation practice modified learned state or review/assessment records.");
                 restored.Close();
+                Require(!fakeWhisper.WorkerRunning, "Closing the app retained the worker despite keep-loaded option.");
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, Whisper worker/model management and dual-engine recognition, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, persistent Whisper worker, model management, GPU selection and dual-engine recognition, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)
@@ -434,6 +475,10 @@ internal static class Program
     {
         public string ModelDirectory => directory;
         public bool Downloaded { get; private set; }
+        public bool WorkerRunning { get; private set; }
+        public void Release() => WorkerRunning = false;
+        public Task<IReadOnlyList<WhisperGpuDevice>> DetectGpusAsync(CancellationToken cancellation) =>
+            Task.FromResult<IReadOnlyList<WhisperGpuDevice>>([new(0, "Test GPU A"), new(1, "Test GPU B")]);
         public bool Fail { get; set; }
         public string? Culture { get; private set; }
         public RecognitionPreferences? ReceivedSettings { get; private set; }
@@ -441,6 +486,7 @@ internal static class Program
         public RecognitionAvailability Availability(WhisperModel model) => new(Downloaded, Downloaded ? "Test model ready" : "Test model missing");
         public async Task DownloadAsync(WhisperModel model, Func<long, long, Task> progress, CancellationToken cancellation)
         {
+            Release();
             await progress(100, 100);
             Downloaded = true;
         }
@@ -449,8 +495,10 @@ internal static class Program
             Culture = culture;
             ReceivedSettings = settings;
             LastRecording = recording;
+            var reused = WorkerRunning;
+            WorkerRunning = !Fail;
             return Fail ? Task.FromException<SpeechTranscript>(new InvalidOperationException("GPU error")) :
-                Task.FromResult(new SpeechTranscript("您好", 0, "test Vulkan"));
+                Task.FromResult(new SpeechTranscript("您好", 0, reused ? "test Vulkan · Model: reused" : "test Vulkan · Model: loaded"));
         }
     }
 
@@ -494,6 +542,51 @@ internal static class Program
         Require(File.Exists(app), "Built app worker executable missing: " + app);
         var probe = WhisperWorkerProcess.ProbeAsync(app, CancellationToken.None).GetAwaiter().GetResult();
         Require(probe.Text == "ready" && probe.Error is null, "Actual Whisper worker handshake failed: " + probe.Error);
+        using (var worker = WhisperWorkerProcess.Start(["--probe"], app))
+        {
+            var first = worker.RequestAsync("fr", [1, 2, 3], CancellationToken.None).GetAwaiter().GetResult();
+            var second = worker.RequestAsync("zh", [7, 8], CancellationToken.None).GetAwaiter().GetResult();
+            Require(first.Error is null && second.Error is null && first.ProcessId > 0 &&
+                first.ProcessId == second.ProcessId && first.RequestNumber == 1 && second.RequestNumber == 2 &&
+                !first.ModelReused && second.ModelReused && worker.IsAlive,
+                "Framed requests did not reuse the same real worker process.");
+            using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+            try
+            {
+                worker.RequestAsync("zz", [9], stop.Token).GetAwaiter().GetResult();
+                throw new Exception("Cancelled worker request returned normally.");
+            }
+            catch (OperationCanceledException) { }
+            Require(SpinWait.SpinUntil(() => !worker.IsAlive, TimeSpan.FromSeconds(5)), "Cancellation did not terminate worker.");
+        }
+        using (var worker = WhisperWorkerProcess.Start(["--probe"], app))
+        {
+            var reply = worker.RequestAsync("fr", [1], CancellationToken.None).GetAwaiter().GetResult();
+            Require(reply.RequestNumber == 1 && worker.IsAlive, "Worker could not restart.");
+            worker.Dispose();
+            Require(!worker.IsAlive, "Explicit release left worker alive.");
+        }
+        using (var worker = WhisperWorkerProcess.Start([path, "Medium", "cpu", "0"], app))
+        {
+            var reply = worker.RequestAsync("fr", [1], CancellationToken.None).GetAwaiter().GetResult();
+            Require(reply.Error?.Contains("verification") == true && !reply.CanRetryCpu, "Invalid model startup was not safely rejected.");
+        }
+        // Headless runners may not have a Vulkan driver or a GPU. The probe
+        // must return a result or a useful isolated error without touching the model.
+        using (var worker = WhisperWorkerProcess.Start(["--devices"], app))
+        {
+            var reply = worker.RequestAsync("en", [1], CancellationToken.None, TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
+            Require(reply.Devices is not null || !string.IsNullOrWhiteSpace(reply.Error), "GPU probe returned no diagnostic.");
+            Console.WriteLine("Vulkan probe: " + (reply.Error ?? string.Join(", ", reply.Devices!.Select(d => d.ToString()))));
+            Console.WriteLine("Bundled Vulkan libraries: " + string.Join(", ", Directory.EnumerateFiles(
+                Path.GetDirectoryName(app)!, "ggml-vulkan*.dll", SearchOption.AllDirectories).Select(Path.GetFileName)));
+        }
+        try
+        {
+            WhisperWorkerProcess.Header("fr", WhisperWorkerProcess.MaxWaveBytes + 1);
+            throw new Exception("Oversized recording accepted.");
+        }
+        catch (ArgumentException) { }
     }
 
     private sealed class BytesHandler(byte[] payload) : HttpMessageHandler

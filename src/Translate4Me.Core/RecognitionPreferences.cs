@@ -9,6 +9,7 @@ public sealed record RecognitionPreferences
     public WhisperModel Model { get; init; } = WhisperModel.Medium;
     public bool UseGpu { get; init; } = true;
     public int GpuDevice { get; init; }
+    public bool KeepWhisperLoaded { get; init; }
 
     public RecognitionPreferences Validated() => this with
     {

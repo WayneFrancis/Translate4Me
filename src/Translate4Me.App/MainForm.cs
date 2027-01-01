@@ -102,7 +102,8 @@ internal sealed partial class MainForm : Form
         _coursePicker.SelectedIndex = Math.Max(0, resumeCourse);
         BindEvents();
         SwitchCourse();
-        FormClosing += (_, _) => { LeavePronunciation(); SaveProgress(); };
+        FormClosing += (_, _) => { LeavePronunciation(); _whisperRecognition.Release(); SaveProgress(); };
+        Disposed += (_, _) => _whisperRecognition.Release();
         FormClosed += (_, _) => _speech.Dispose();
     }
 

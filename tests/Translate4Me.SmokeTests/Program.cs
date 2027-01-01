@@ -72,11 +72,11 @@ try
     Require(result.Passed && result.BestCorrect == 7 && result.LastCorrect == 5 && result.Attempts == 3, "Assessment history incorrect");
     Require(review.Attempts == attemptsBefore, "Assessment modified review schedule");
 
-    migrated.Recognition = new RecognitionPreferences { Engine = RecognitionEngine.Compare, Model = WhisperModel.Small, GpuDevice = 1 };
+    migrated.Recognition = new RecognitionPreferences { Engine = RecognitionEngine.Compare, Model = WhisperModel.Small, GpuDevice = 1, KeepWhisperLoaded = true };
     migrated.SpeechPreferences["fr-FR"] = new SpeechPreference { Mode = VoiceMode.Random, NormalRate = 1, SlowRate = -5 };
     store.Save(migrated);
     var migratedAgain = store.Load();
-    Require(migratedAgain.Recognition is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Small, GpuDevice: 1 },
+    Require(migratedAgain.Recognition is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Small, GpuDevice: 1, KeepWhisperLoaded: true },
         "Recognition preferences were not persisted");
     Require(migratedAgain.ForSpeech("fr-FR").Mode == VoiceMode.Random && migratedAgain.ForSpeech("fr-FR").SlowRate == -5,
         "Voice preference did not persist");

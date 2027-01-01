@@ -35,6 +35,12 @@ internal static class WhisperModels
         if (!HasExpectedSize(path, spec))
             throw new InvalidDataException($"Missing or incomplete {spec.Name} model. Download it from Pronunciation.");
         await using var file = File.OpenRead(path);
+        await VerifyAsync(file, spec, cancellation).ConfigureAwait(false);
+    }
+
+    internal static async Task VerifyAsync(Stream file, WhisperModelSpec spec, CancellationToken cancellation)
+    {
+        if (file.Length != spec.Bytes) throw new InvalidDataException($"Missing or incomplete {spec.Name} model.");
         var digest = Convert.ToHexString(await SHA256.HashDataAsync(file, cancellation).ConfigureAwait(false));
         if (!digest.Equals(spec.Sha256, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"{spec.Name} model integrity check failed. Download it again.");
@@ -92,6 +98,9 @@ internal interface IWhisperRecognition
 {
     RecognitionAvailability Availability(WhisperModel model);
     string ModelDirectory { get; }
+    bool WorkerRunning { get; }
+    void Release();
+    Task<IReadOnlyList<WhisperGpuDevice>> DetectGpusAsync(CancellationToken cancellation);
     Task DownloadAsync(WhisperModel model, Func<long, long, Task> progress, CancellationToken cancellation);
     Task<SpeechTranscript> TranscribeAsync(RecordedSpeech recording, string culture, RecognitionPreferences settings, CancellationToken cancellation);
 }

@@ -34,7 +34,11 @@ internal sealed partial class MainForm
     private readonly ComboBox _pronEngine = new() { Name = "PronunciationEngine", DropDownStyle = ComboBoxStyle.DropDownList, Width = 165 };
     private readonly ComboBox _pronModel = new() { Name = "WhisperModel", DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private readonly CheckBox _pronGpu = new() { Name = "WhisperGpu", Text = "GPU (Vulkan)", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
-    private readonly NumericUpDown _pronGpuDevice = new() { Name = "WhisperGpuDevice", Minimum = 0, Maximum = 15, Width = 52, Margin = new Padding(3, 7, 3, 0) };
+    private readonly ComboBox _pronGpuDevice = new() { Name = "WhisperGpuDevice", DropDownStyle = ComboBoxStyle.DropDownList, Width = 245 };
+    private readonly Button _pronDetectGpus = ButtonOf("Detect GPUs");
+    private readonly CheckBox _pronKeepModel = new() { Name = "WhisperKeepLoaded", Text = "Keep loaded outside tab", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
+    private readonly Button _pronRelease = ButtonOf("Release model");
+    private bool _updatingGpuList;
     private readonly Button _pronDownload = ButtonOf("Download / repair");
     private readonly Button _pronModelFolder = ButtonOf("Model folder");
     private sealed record RecognitionRun(string Engine, SpeechTranscript? Transcript, string? Error, TimeSpan Elapsed);
@@ -46,7 +50,7 @@ internal sealed partial class MainForm
     private bool _pronShown;
     private bool _pronRecognitionAvailable;
     private int _pronContextVersion;
-    private enum PronunciationOperation { Recording, Playback, Recognition, Download }
+    private enum PronunciationOperation { Recording, Playback, Recognition, Download, GpuDetection }
 
     private void BuildPronunciation()
     {
@@ -63,18 +67,22 @@ internal sealed partial class MainForm
         _pronNext.Name = "PronunciationNext";
         _pronDownload.Name = "WhisperDownload";
         _pronModelFolder.Name = "WhisperModelFolder";
+        _pronDetectGpus.Name = "WhisperDetectGpus";
+        _pronRelease.Name = "WhisperRelease";
         _pronEngine.Items.AddRange(["Windows Speech", "Whisper", "Compare both"]);
         _pronModel.Items.AddRange(WhisperModels.All.Cast<object>().ToArray());
         var recognition = _progress.Recognition.Validated();
         _pronEngine.SelectedIndex = (int)recognition.Engine;
         _pronModel.SelectedItem = WhisperModels.Get(recognition.Model);
         _pronGpu.Checked = recognition.UseGpu;
-        _pronGpuDevice.Value = recognition.GpuDevice;
+        PopulateGpuChoices([], recognition.GpuDevice);
+        _pronKeepModel.Checked = recognition.KeepWhisperLoaded;
 
-        var root = Grid(1, 8, Canvas);
+        var root = Grid(1, 9, Canvas);
         root.Padding = new Padding(18);
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 160));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
@@ -97,10 +105,10 @@ internal sealed partial class MainForm
         root.Controls.Add(reference, 0, 1);
 
         root.Controls.Add(Flow(LabelOf("Microphone", 10, Muted), _pronMic, _pronRefresh, _pronPrivacy), 0, 2);
-        root.Controls.Add(Flow(_pronEngine, _pronModel, _pronGpu, LabelOf("Device", 10, Muted), _pronGpuDevice,
-            _pronDownload, _pronModelFolder), 0, 3);
-        root.Controls.Add(Flow(_pronRecord, _pronStop, _pronReplay, _pronAnalyze, _pronDiscard), 0, 4);
-        root.Controls.Add(_pronStatus, 0, 5);
+        root.Controls.Add(Flow(_pronEngine, _pronModel, _pronDownload, _pronModelFolder), 0, 3);
+        root.Controls.Add(Flow(_pronGpu, _pronGpuDevice, _pronDetectGpus, _pronKeepModel, _pronRelease), 0, 4);
+        root.Controls.Add(Flow(_pronRecord, _pronStop, _pronReplay, _pronAnalyze, _pronDiscard), 0, 5);
+        root.Controls.Add(_pronStatus, 0, 6);
 
         var results = Grid(1, 3, Paper);
         results.Padding = new Padding(12, 4, 12, 4);
@@ -111,16 +119,25 @@ internal sealed partial class MainForm
         _pronRecognizer.TextAlign = ContentAlignment.TopLeft;
         results.Controls.Add(_pronRecognizer, 0, 1);
         results.Controls.Add(_pronResult, 0, 2);
-        root.Controls.Add(results, 0, 6);
+        root.Controls.Add(results, 0, 7);
         root.Controls.Add(LabelOf("Recordings stay in memory and are discarded when you leave this tab or change phrase. " +
-            "Recognition compares text only; it cannot grade your accent, individual sounds or Mandarin tones.", 10, Muted), 0, 7);
+            "Recognition compares text only; it cannot grade your accent, individual sounds or Mandarin tones.", 10, Muted), 0, 8);
         _pronTab.Controls.Add(root);
 
         _pronMic.SelectedIndexChanged += (_, _) => RefreshPronunciationButtons();
         _pronEngine.SelectedIndexChanged += (_, _) => RecognitionSettingsChanged();
         _pronModel.SelectedIndexChanged += (_, _) => RecognitionSettingsChanged();
         _pronGpu.CheckedChanged += (_, _) => RecognitionSettingsChanged();
-        _pronGpuDevice.ValueChanged += (_, _) => RecognitionSettingsChanged();
+        _pronGpuDevice.SelectedIndexChanged += (_, _) => RecognitionSettingsChanged();
+        _pronKeepModel.CheckedChanged += (_, _) => RecognitionSettingsChanged();
+        _pronDetectGpus.Click += async (_, _) => await DetectWhisperGpus();
+        _pronRelease.Click += (_, _) =>
+        {
+            _whisperRecognition.Release();
+            _pronStatus.Text = "Whisper model released. The next check will load it again.";
+            RefreshRecognizer();
+            RefreshPronunciationButtons();
+        };
         _pronDownload.Click += async (_, _) => await DownloadWhisperModel();
         _pronModelFolder.Click += (_, _) =>
         {
@@ -170,6 +187,7 @@ internal sealed partial class MainForm
         if (!_pronShown) return;
         _pronShown = false;
         ClearPronunciationAttempt();
+        if (!CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
     }
 
     private void LoadPronunciationPhrase()
@@ -210,18 +228,52 @@ internal sealed partial class MainForm
         Engine = (RecognitionEngine)Math.Max(0, _pronEngine.SelectedIndex),
         Model = (_pronModel.SelectedItem as WhisperModelSpec)?.Model ?? WhisperModel.Medium,
         UseGpu = _pronGpu.Checked,
-        GpuDevice = (int)_pronGpuDevice.Value
+        GpuDevice = (_pronGpuDevice.SelectedItem as WhisperGpuDevice)?.Index ?? 0,
+        KeepWhisperLoaded = _pronKeepModel.Checked
     }.Validated();
 
     private void RecognitionSettingsChanged()
     {
-        if (!_pronShown || _pronOperation is not null) return;
-        _progress.Recognition = CurrentRecognition;
+        if (_updatingGpuList || !_pronShown || _pronOperation is not null) return;
+        var before = _progress.Recognition.Validated();
+        var after = CurrentRecognition;
+        if (after.Engine == RecognitionEngine.Windows || before.Model != after.Model ||
+            before.UseGpu != after.UseGpu || (after.UseGpu && before.GpuDevice != after.GpuDevice))
+            _whisperRecognition.Release();
+        _progress.Recognition = after;
         SaveProgress();
-        _pronResult.Clear(); // Keep the same recorded clip for another engine/model.
+        if ((before with { KeepWhisperLoaded = after.KeepWhisperLoaded }) != after)
+            _pronResult.Clear(); // Keep the same recorded clip for another engine/model.
         RefreshRecognizer();
         RefreshPronunciationButtons();
     }
+
+    private void PopulateGpuChoices(IReadOnlyList<WhisperGpuDevice> detected, int selectedIndex)
+    {
+        _updatingGpuList = true;
+        try
+        {
+            _pronGpuDevice.Items.Clear();
+            var choices = detected.Count == 0
+                ? Enumerable.Range(0, 16).Select(i => new WhisperGpuDevice(i, "Vulkan device (not identified)")).ToList()
+                : detected.OrderBy(d => d.Index).ToList();
+            if (choices.All(d => d.Index != selectedIndex))
+                choices.Add(new(selectedIndex, "Previously selected (not detected)"));
+            _pronGpuDevice.Items.AddRange(choices.Cast<object>().ToArray());
+            _pronGpuDevice.SelectedItem = choices.Single(d => d.Index == selectedIndex);
+        }
+        finally { _updatingGpuList = false; }
+    }
+
+    private Task DetectWhisperGpus() =>
+        RunPronunciationOperation(PronunciationOperation.GpuDetection, "Detecting Vulkan GPUs in a separate worker…",
+            stop => _whisperRecognition.DetectGpusAsync(stop), (devices, _) =>
+            {
+                PopulateGpuChoices(devices, CurrentRecognition.GpuDevice);
+                _pronStatus.Text = devices.Count == 0
+                    ? "No Vulkan GPU detected. Manual indices remain available; use CPU if needed."
+                    : $"Detected {devices.Count} Vulkan device(s). Select your GPU by name.";
+            });
 
     private void RefreshRecognizer()
     {
@@ -269,6 +321,7 @@ internal sealed partial class MainForm
             PronunciationOperation.Recording => "Stop recording",
             PronunciationOperation.Playback => "Stop playback",
             PronunciationOperation.Download => "Cancel download",
+            PronunciationOperation.GpuDetection => "Cancel detection",
             _ => "Cancel check"
         };
         _pronReplay.Enabled = idle && hasRecording;
@@ -281,7 +334,9 @@ internal sealed partial class MainForm
         _pronEngine.Enabled = idle;
         var whisperSelected = CurrentRecognition.Engine != RecognitionEngine.Windows;
         _pronModel.Enabled = _pronGpu.Enabled = _pronDownload.Enabled = idle && whisperSelected;
-        _pronGpuDevice.Enabled = idle && whisperSelected && _pronGpu.Checked;
+        _pronGpuDevice.Enabled = _pronDetectGpus.Enabled = idle && whisperSelected && _pronGpu.Checked;
+        _pronKeepModel.Enabled = idle && whisperSelected;
+        _pronRelease.Enabled = idle && _whisperRecognition.WorkerRunning;
         _pronModelFolder.Enabled = idle;
         _pronPrevious.Enabled = idle && _index > 0;
         _pronNext.Enabled = idle && _lesson is not null &&
@@ -375,7 +430,7 @@ internal sealed partial class MainForm
             {
                 _pronOperation = null;
                 _pronStopping = false;
-                if (_pronShown && kind == PronunciationOperation.Download) RefreshRecognizer();
+                if (_pronShown && kind is PronunciationOperation.Download or PronunciationOperation.Recognition or PronunciationOperation.GpuDetection) RefreshRecognizer();
                 RefreshPronunciationButtons();
             }
         }).ConfigureAwait(false);
@@ -416,7 +471,7 @@ internal sealed partial class MainForm
         _pronResult.Clear();
         return RunPronunciationOperation(PronunciationOperation.Recognition,
             settings.Engine == RecognitionEngine.Compare ? "Checking the same recording with both local recognizers…" :
-            $"Checking recording with {settings.Engine}… (Whisper may take time to load its model.)",
+            $"Checking recording with {settings.Engine}… (First Whisper check loads the model.)",
             async stop =>
             {
                 var jobs = new List<Task<RecognitionRun>>();

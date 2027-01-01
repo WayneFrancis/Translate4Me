@@ -102,3 +102,11 @@ Record a phrase once and click Check what I said. Compare both independently rec
 Whisper can still confuse or hallucinate short phrases, especially silence and noise. A matching result is evidence of intelligibility, not phoneme-level or tone-level correctness. No learned flags or spaced-review/assessment records are changed by these checks.
 
 Sources: [Whisper.net](https://github.com/sandrohanea/whisper.net), [whisper.cpp multilingual model list](https://github.com/ggml-org/whisper.cpp/tree/master/models).
+
+## Phase 3C — Faster repeated pronunciation checks
+
+Whisper keeps one isolated model worker loaded while you practice. After recording and checking a phrase, repeat **Check what I said** with the same clip or record another phrase. The first check includes model integrity verification, model load and processor setup; warm checks reuse the factory and same-language processor. The result shows those timings and the inference time separately from the end-to-end heading. A change of course language only rebuilds the processor. No expected answer or previous transcript is provided to Whisper.
+
+Use **Detect GPUs** to populate the GPU dropdown from the bundled ggml Vulkan backend. Select a named device or, if detection is unavailable, a manual Vulkan index. Device names identify the requested index, not guaranteed execution; check the runtime and Task Manager. The probe is isolated and does not need a model. **Release model** frees the worker without discarding the current clip. By default, leaving Pronunciation releases the model; **Keep loaded outside tab** retains it between visits. Model/device changes, repair/download, Windows-only recognition, cancellation of a Whisper request and application exit stop the worker as appropriate. A successful CPU retry is retained for the current selection until release/change, to avoid repeating a failing GPU attempt on every phrase.
+
+Models and settings from Phase 3B remain compatible, and recognition is still local text feedback rather than a pronunciation grade.
