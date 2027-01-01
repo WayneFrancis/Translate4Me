@@ -75,3 +75,20 @@ Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses
 4. **Phase 4**: translation integration through a supported API if native translation output and direct high-quality Google speech become necessary. Google Translate's public website has no stable application API for invoking its page controls; Google Cloud Translation and Text-to-Speech are separate supported services with authentication and usage costs.
 
 See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for acceptance checks and scope.
+
+## Phase 3A — Pronunciation practice
+
+Open **Pronunciation** after selecting a phrase in Learn. Listen/Slow use your existing Windows voice preference. Choose a microphone, select Record, speak, then Stop recording (automatic 20-second maximum). Play recording compares your voice by ear with the reference; Check what I said runs offline Windows dictation when an exact-culture desktop recognizer is installed. Discard deletes the in-memory clip; changing phrase, leaving Pronunciation or closing the app also drops it and stops/cancels active operations. Audio is not written to the progress file, saved as recordings or uploaded by this feature. Recording does not need a recognizer or API key.
+
+Speech recognition is distinct from text-to-speech. If the language's recognizer is missing, on Windows 11 use Settings → Time & language → Language & region → the language's options and install Speech recognition if offered. The app uses desktop SAPI recognizers; even an installed Windows language capability may not expose a compatible desktop dictation engine. **Refresh devices** rechecks both microphone and recognizer availability. For example, from an elevated PowerShell window:
+
+```powershell
+Get-WindowsCapability -Online | Where-Object Name -like "*fr-FR*" | Format-Table Name, State
+Add-WindowsCapability -Online -Name "Language.Speech~~~fr-FR~0.0.1.0"
+# For Simplified Chinese (if wanted):
+Add-WindowsCapability -Online -Name "Language.Speech~~~zh-CN~0.0.1.0"
+```
+
+Close and reopen the app if Windows requires it. In Privacy & security → Microphone ensure microphone access and desktop app access are enabled; choose a real input device or the Windows default. Playback uses the default output device. Test with headphones, listen before recording, and reduce background noise.
+
+Feedback displays the recognizer's transcript, aligned word differences for French and character differences for Mandarin, including accepted course variants. It does not constrain dictation to the expected answer. It is not a phoneme, accent, fluency, or tone assessment, and correct speech can be misrecognized (including homophones). No learned flags, reviews or assessment scores are changed by recording or checking. In particular, Mandarin tone accuracy still requires dedicated acoustic analysis in a later phase.

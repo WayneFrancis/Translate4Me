@@ -202,7 +202,25 @@ internal static class Program
                 form.Close();
             }
 
-            using (var restored = new MainForm(dataDirectory))
+            // Verify the actual recording format without a microphone.
+            var pcm = new byte[32000];
+            pcm[1] = 0x40; // One 16-bit sample with half-scale amplitude.
+            var realClip = WindowsPronunciationAudio.CreateRecording(pcm);
+            using (var wave = new NAudio.Wave.WaveFileReader(new MemoryStream(realClip.Wave)))
+            {
+                Require(wave.WaveFormat.SampleRate == 16000 && wave.WaveFormat.BitsPerSample == 16 &&
+                    wave.WaveFormat.Channels == 1 && wave.Length == pcm.Length &&
+                    realClip.Duration == TimeSpan.FromSeconds(1) && realClip.Peak == 0.5,
+                    "Recorded WAV did not have the expected duration, format, data, or peak.");
+            }
+            Require(MainForm.DescribeTranscript(new("p", "Bonjour", "Hello", ""), new("", 1), "fr-FR").Contains("no words recognized"),
+                "No transcript was not handled.");
+            Require(MainForm.DescribeTranscript(new("p", "Bonjour", "Hello", ""), new("Bonsoir", 1), "fr-FR")
+                .Contains("not detected pronunciation errors"), "Mismatched transcript claimed pronunciation errors.");
+
+            var fakeAudio = new FakeAudio();
+            var fakeRecognizer = new FakeRecognizer();
+            using (var restored = new MainForm(dataDirectory, fakeAudio, fakeRecognizer))
             {
                 restored.Show();
                 Application.DoEvents();
@@ -225,10 +243,76 @@ internal static class Program
                     Find<Button>(restored, "MarkLearned").Text == "Mark learned & next" &&
                     Find<ProgressBar>(restored, "LessonProgress").Value == 0,
                     "Learn tab did not reflect unmarked state after restart.");
+                // Exercise the real tab's UI state transitions without requiring an actual microphone/recognizer on CI.
+                var restoredTabs = Find<TabControl>(restored, "WorkspaceTabs");
+                restoredTabs.SelectedIndex = 5;
+                Application.DoEvents();
+                Require(restoredTabs.SelectedTab?.Text == "Pronunciation" &&
+                    Find<Label>(restored, "PronunciationPhrase").Text == "你好", "Pronunciation target did not follow Learn.");
+                var record = Find<Button>(restored, "PronunciationRecord");
+                var stop = Find<Button>(restored, "PronunciationStop");
+                var replay = Find<Button>(restored, "PronunciationReplay");
+                var analyze = Find<Button>(restored, "PronunciationAnalyze");
+                var status = Find<Label>(restored, "PronunciationStatus");
+                var resultText = Find<TextBox>(restored, "PronunciationResult");
+                Require(record.Enabled && !replay.Enabled && !analyze.Enabled && fakeAudio.RecordCalls == 0,
+                    "Pronunciation opened an input device automatically or offered actions without a clip.");
+                record.PerformClick();
+                Application.DoEvents();
+                Require(fakeAudio.RecordCalls == 1 && stop.Enabled && !replay.Enabled && !record.Enabled,
+                    "Recording state incorrect.");
+                stop.PerformClick();
+                PumpUntil(() => replay.Enabled && analyze.Enabled, "Recording did not finalize.");
+                Require(status.Text.Contains("Recorded"), "Recording status not shown.");
+                replay.PerformClick();
+                PumpUntil(() => replay.Enabled, "Replay did not complete.");
+                Require(fakeAudio.PlayCalls == 1, "Recording did not replay.");
+                analyze.PerformClick();
+                PumpUntil(() => resultText.Text.Contains("Recognized text matches"), "Recognized text was not displayed.");
+                Require(fakeRecognizer.LastCulture == "zh-CN" && resultText.Text.Contains("does not establish correct pronunciation"),
+                    "Recognition used the wrong culture or claimed pronunciation accuracy.");
+                // Navigation drops the clip, retains Learn state, and does not auto-record.
+                Find<Button>(restored, "PronunciationNext").PerformClick();
+                Application.DoEvents();
+                Require(Find<Label>(restored, "PronunciationPhrase").Text == "您好" && !replay.Enabled && !analyze.Enabled &&
+                    resultText.Text.Length == 0 && fakeAudio.RecordCalls == 1, "Prior clip leaked to a different phrase.");
+                record.PerformClick();
+                stop.PerformClick();
+                PumpUntil(() => replay.Enabled, "Second recording did not finalize.");
+                fakeRecognizer.Defer = true;
+                analyze.PerformClick();
+                Application.DoEvents();
+                Require(fakeRecognizer.Pending is not null && !record.Enabled, "Recognition did not enter its busy state.");
+                restoredTabs.SelectedIndex = 0; // Cancels recognition; a result that arrives late must not be displayed.
+                fakeRecognizer.Pending!.TrySetResult(new SpeechTranscript("您好", 0));
+                restoredTabs.SelectedIndex = 5;
+                PumpUntil(() => record.Enabled, "Leaving during recognition did not release operation.");
+                Require(resultText.Text.Length == 0 && !replay.Enabled && !analyze.Enabled,
+                    "Stale recognition or audio leaked after leaving the tab.");
+                record.PerformClick();
+                restoredTabs.SelectedIndex = 0;
+                restoredTabs.SelectedIndex = 5;
+                PumpUntil(() => record.Enabled, "Leaving while recording did not stop capture.");
+                Require(!replay.Enabled && !analyze.Enabled, "Abandoned recording survived navigation.");
+                fakeRecognizer.Available = false;
+                restoredTabs.SelectedIndex = 0;
+                restoredTabs.SelectedIndex = 5;
+                record.PerformClick();
+                stop.PerformClick();
+                PumpUntil(() => replay.Enabled, "Record/replay failed without a recognizer.");
+                Require(!analyze.Enabled && Find<Label>(restored, "PronunciationRecognizer").Text.Contains("No recognizer"),
+                    "Missing recognizer did not leave recording and playback available.");
+                Find<Button>(restored, "PronunciationDiscard").PerformClick();
+                Require(!replay.Enabled && !analyze.Enabled, "Discard retained recording.");
+                var afterSpeech = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
+                Require(!afterSpeech.IsComplete("greetings", "p01") &&
+                    afterSpeech.FindReview("greetings", "p01")!.Attempts == saved.FindReview("greetings", "p01")!.Attempts &&
+                    afterSpeech.Assessments["greetings"].Attempts == saved.Assessments["greetings"].Attempts,
+                    "Pronunciation practice modified learned state or review/assessment records.");
                 restored.Close();
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture/recognition workflow, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)
@@ -239,6 +323,53 @@ internal static class Program
         finally
         {
             if (Directory.Exists(dataDirectory)) Directory.Delete(dataDirectory, recursive: true);
+        }
+    }
+
+    private static void PumpUntil(Func<bool> predicate, string error)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!predicate() && DateTime.UtcNow < deadline)
+        {
+            Application.DoEvents();
+            Thread.Sleep(10);
+        }
+        Require(predicate(), error);
+    }
+
+    private sealed class FakeAudio : IPronunciationAudio
+    {
+        public int RecordCalls { get; private set; }
+        public int PlayCalls { get; private set; }
+        public IReadOnlyList<Microphone> Microphones() => [new(0, "Test microphone")];
+        public async Task<RecordedSpeech> RecordAsync(int deviceNumber, CancellationToken stop)
+        {
+            RecordCalls++;
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, stop); }
+            catch (OperationCanceledException) { }
+            return new(new byte[64], TimeSpan.FromSeconds(1.2), 0.5);
+        }
+        public Task PlayAsync(RecordedSpeech recording, CancellationToken stop)
+        {
+            PlayCalls++;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeRecognizer : IPronunciationRecognizer
+    {
+        public bool Available { get; set; } = true;
+        public bool Defer { get; set; }
+        public string? LastCulture { get; private set; }
+        public TaskCompletionSource<SpeechTranscript>? Pending { get; private set; }
+        public RecognitionAvailability Availability(string culture) => new(Available,
+            Available ? "Test recognizer" : "No recognizer for " + culture);
+        public Task<SpeechTranscript> TranscribeAsync(RecordedSpeech recording, string culture, CancellationToken cancellation)
+        {
+            LastCulture = culture;
+            if (!Defer) return Task.FromResult(new SpeechTranscript("你好", 0));
+            Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            return Pending.Task; // Deliberately ignores cancellation to test stale-result rejection.
         }
     }
 

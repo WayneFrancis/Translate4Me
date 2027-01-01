@@ -93,3 +93,26 @@ Expanded curriculum, listening/written proficiency beyond curated answers, more 
 - Added core and Windows smoke coverage for unmarking, re-marking, counts, persistence and independent review history.
 
 Manual acceptance: mark a phrase learned, navigate back, select Mark incomplete, check that the counts decrease without advancing, and restart to confirm the change persists. Mark the phrase learned again if desired.
+
+## Phase 3A — Microphone practice and local transcript feedback
+
+User confirmed the completion undo update. Added an append-only Pronunciation tab tied to the current Learn phrase, with normal/slow reference, phrase navigation, microphone enumeration/selection, up to 20 seconds of recording, playback, discard and optional local dictation. Capture is 16 kHz mono PCM WAV in memory via NAudio; the existing desktop System.Speech engine transcribes from the recording with an exact culture and unconstrained dictation grammar when supported. No cloud credentials, recording uploads, saved audio or learning-progress schema changes. Tab exit and phrase navigation discard the clip and invalidate asynchronous results. Text alignment supports accepted variants, French word tokens and Mandarin characters; it does not evaluate acoustic pronunciation or tone. Missing speech recognizers do not disable audio practice.
+
+### Phase 3A manual acceptance (Windows with a physical microphone)
+
+- [ ] Start on an existing course and check that the current phrase and progress are unchanged. The Pronunciation tab displays the selected phrase, meaning and note.
+- [ ] Reference Listen/Slow and Stop reference play with the configured voice. Select the Windows default or a named microphone; Refresh devices re-enumerates inputs and recognizers.
+- [ ] Click Record; the microphone starts only on that explicit action. Speak, then Stop recording. Check the reported duration, Play recording, stop playback, and compare against the reference. The capture stops automatically at 20 seconds.
+- [ ] Check what I said when a compatible desktop recognizer exists. Compare a correct utterance and an intentionally different one; text feedback is explicitly not a pronunciation score. No speech and weak signal get useful guidance.
+- [ ] Test a missing recognizer or denied microphone permission; record/replay remains usable if only the recognizer is missing, and failures do not crash the app. Install the speech recognition capability if offered and refresh or restart. A language pack alone may not expose desktop dictation.
+- [ ] Discard clears audio and transcription. Change phrase or leave the tab during recording/playback/recognition; no previous audio or result follows to another phrase. Close the app during capture. Confirm there are no persisted recordings or changes to learned markers/review/assessment history.
+- [ ] Repeat for Mandarin if a suitable microphone and voice are installed. Check Chinese characters and tone notes display; recognition requires a matching zh-CN desktop recognizer.
+- [ ] Recheck existing Learn/Practice/Guide/Voice/Translate workflows and resizing/scaling.
+
+### Automated checks
+
+Core tests cover transcript alignment, punctuation/case, accents, Mandarin characters, omissions, insertions, substitutions and accepted variants. Windows smoke tests use fake microphone/recognition services for deterministic UI lifecycle coverage, and validate the real WAV encoding with synthetic PCM. Physical capture/playback and installed French/Mandarin dictation must be accepted on the user's PC; CI has no microphone or matching language-pack guarantee.
+
+### Remaining
+
+Real phoneme-level and Mandarin lexical tone feedback, alternative local recognition backend for unsupported desktop engines, richer course curriculum and conversational pronunciation practice.

@@ -60,8 +60,11 @@ internal sealed partial class MainForm : Form
     private Phrase Phrase => _lesson.Phrases[_index];
     private CourseProgress CourseProgress => _progress.ForCourse(_course.Id);
 
-    public MainForm(string? dataDirectory = null)
+    public MainForm(string? dataDirectory = null, IPronunciationAudio? pronunciationAudio = null,
+        IPronunciationRecognizer? pronunciationRecognizer = null)
     {
+        _pronAudio = pronunciationAudio ?? new WindowsPronunciationAudio();
+        _pronRecognition = pronunciationRecognizer ?? new WindowsPronunciationRecognizer();
         _phraseText.Name = "PhraseText";
         _meaning.Name = "PhraseMeaning";
         _tabs.Name = "WorkspaceTabs";
@@ -98,7 +101,7 @@ internal sealed partial class MainForm : Form
         _coursePicker.SelectedIndex = Math.Max(0, resumeCourse);
         BindEvents();
         SwitchCourse();
-        FormClosing += (_, _) => SaveProgress();
+        FormClosing += (_, _) => { LeavePronunciation(); SaveProgress(); };
         FormClosed += (_, _) => _speech.Dispose();
     }
 
@@ -115,7 +118,7 @@ internal sealed partial class MainForm : Form
         header.Controls.Add(LabelOf("Translate4Me", 20, Color.White, true), 0, 0);
         header.Controls.Add(LabelOf("Language studio  •  Learn, listen and translate", 10, Color.FromArgb(179, 211, 213)), 0, 1);
         root.Controls.Add(header, 0, 0);
-        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab]);
+        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab, _pronTab]);
         root.Controls.Add(_tabs, 0, 1);
         _status.Padding = new Padding(18, 0, 0, 0);
         root.Controls.Add(_status, 0, 2);
@@ -125,6 +128,7 @@ internal sealed partial class MainForm : Form
         BuildPractice();
         BuildVoices();
         BuildGuide();
+        BuildPronunciation();
     }
 
     private void BuildLearn()
@@ -270,6 +274,8 @@ internal sealed partial class MainForm : Form
         _tabs.SelectedIndexChanged += (_, _) =>
         {
             StopSpeech();
+            if (_tabs.SelectedTab == _pronTab) EnterPronunciation();
+            else LeavePronunciation();
             if (_tabs.SelectedTab == _practiceTab) UpdatePracticeSummary();
             if (_tabs.SelectedTab == _voiceTab) ShowVoiceSettingsForCourse();
             if (_tabs.SelectedTab == _guideTab) UpdateLessonGuide();

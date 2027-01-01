@@ -151,6 +151,25 @@ var flash = PracticeQuestions.Create(french, new ReviewItem(firstLesson, firstLe
 Require(flash.IsFlashcard && flash.Choices.Length == 0 && flash.Prompt == firstLesson.Vocabulary[0].Text && !flash.IsCorrect(-1),
     "Flashcard leaked its answer or accepted an invalid index");
 
+var speechPhrase = new Phrase("speech", "Je ne comprends pas.", "", "", ["Je comprends pas."]);
+Require(TranscriptComparer.Compare(speechPhrase, "JE COMPRENDS PAS!", "fr-FR").IsMatch,
+    "Accepted alternate speech transcript was not matched");
+var frenchTranscript = TranscriptComparer.Compare(new("speech", "J’aime le café.", "", ""), "J'aime le thé", "fr-FR");
+Require(frenchTranscript.DifferenceCount == 1 &&
+    frenchTranscript.Tokens.Last() is { Expected: "café", Recognized: "thé", Difference: TranscriptDifference.Substitution },
+    "French transcript substitution was not aligned");
+var missingTranscript = TranscriptComparer.Compare(new("speech", "Je parle français.", "", ""), "Je français", "fr-FR");
+Require(missingTranscript.Tokens.Any(t => t.Difference == TranscriptDifference.Missing && t.Expected == "parle"),
+    "Missing recognized word was not identified");
+var addedTranscript = TranscriptComparer.Compare(new("speech", "Bonjour", "", ""), "Oui bonjour", "fr-FR");
+Require(addedTranscript.Tokens.Any(t => t.Difference == TranscriptDifference.Added && t.Recognized == "oui"),
+    "Added recognized word was not identified");
+Require(!TranscriptComparer.Compare(new("speech", "Bonjour", "", ""), "", "fr-FR").IsMatch,
+    "Empty transcript was scored as matching");
+Require(TranscriptComparer.Compare(new("speech", "你好！", "", ""), "你 好", "zh-CN").IsMatch &&
+    !TranscriptComparer.Compare(new("speech", "你好！", "", ""), "你号", "zh-CN").IsMatch,
+    "Mandarin character matching failed");
+
 var voices = new VoiceDescriptor[]
 {
     new("French Female", "fr-FR", SpeakerGender.Female),
@@ -172,7 +191,7 @@ try
     throw new Exception("Missing preferred voice silently substituted another voice");
 }
 catch (InvalidOperationException) { }
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment and progress persistence.");
 
 static void Require(bool condition, string message)
 {
