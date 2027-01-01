@@ -218,11 +218,31 @@ internal static class Program
             Require(MainForm.DescribeTranscript(new("p", "Bonjour", "Hello", ""), new("Bonsoir", 1), "fr-FR")
                 .Contains("not detected pronunciation errors"), "Mismatched transcript claimed pronunciation errors.");
 
+            // When an installed desktop voice is available, exercise real SAPI
+            // synthesis to memory (no physical playback device or microphone).
+            using (var voices = new WindowsSpeech())
+            {
+                VoiceDescriptor? availableVoice = null;
+                try { availableVoice = voices.GetVoices().FirstOrDefault(v => v.Culture.StartsWith("en", StringComparison.OrdinalIgnoreCase)); }
+                catch (Exception ex) { Console.WriteLine("Reference voice enumeration unavailable on runner: " + ex.Message); }
+                if (availableVoice is not null)
+                {
+                    var spoken = new WindowsPronunciationReference().CreateAsync("Hello there", availableVoice.Culture,
+                        new SpeechPreference { Mode = VoiceMode.Specific, VoiceName = availableVoice.Name },
+                        CancellationToken.None).GetAwaiter().GetResult();
+                    var measured = AcousticAudio.AnalyzeAsync(spoken.Audio, false, CancellationToken.None).GetAwaiter().GetResult();
+                    Require(spoken.VoiceName == availableVoice.Name && measured.HasActiveAudio,
+                        "Actual synthesized reference did not contain valid voiced audio.");
+                    Console.WriteLine("Reference speech-to-memory OK: " + availableVoice.Name);
+                }
+                else Console.WriteLine("No compatible test reference voice installed on runner; using fake reference for UI tests.");
+            }
             TestWhisperInfrastructure(dataDirectory);
             var fakeAudio = new FakeAudio();
             var fakeRecognizer = new FakeRecognizer();
             var fakeWhisper = new FakeWhisper(dataDirectory);
-            using (var restored = new MainForm(dataDirectory, fakeAudio, fakeRecognizer, fakeWhisper))
+            var fakeReference = new FakeReference();
+            using (var restored = new MainForm(dataDirectory, fakeAudio, fakeRecognizer, fakeWhisper, fakeReference))
             {
                 restored.Show();
                 Application.DoEvents();
@@ -407,11 +427,12 @@ internal static class Program
                     afterSpeech.FindReview("greetings", "p01")!.Attempts == saved.FindReview("greetings", "p01")!.Attempts &&
                     afterSpeech.Assessments["greetings"].Attempts == saved.Assessments["greetings"].Attempts,
                     "Pronunciation practice modified learned state or review/assessment records.");
+                TestSoundLab(restored, restoredTabs, fakeAudio, fakeReference, fakeWhisper, dataDirectory);
                 restored.Close();
                 Require(!fakeWhisper.WorkerRunning, "Closing the app retained the worker despite keep-loaded option.");
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, persistent Whisper worker, model management, GPU selection and dual-engine recognition, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, persistent Whisper worker, model management, GPU selection and dual-engine recognition, Sound Lab acoustic comparison, spoken drills, ear training and separate sound review history, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)
@@ -446,13 +467,180 @@ internal static class Program
             RecordCalls++;
             try { await Task.Delay(Timeout.InfiniteTimeSpan, stop).ConfigureAwait(false); }
             catch (OperationCanceledException) { }
-            return new(new byte[64], TimeSpan.FromSeconds(1.2), 0.5);
+            return MakeTestRecording(140);
         }
         public Task PlayAsync(RecordedSpeech recording, CancellationToken stop)
         {
             PlayCalls++;
             return Task.CompletedTask;
         }
+    }
+
+    private static RecordedSpeech MakeTestRecording(double frequency)
+    {
+        var pcm = new byte[AcousticAnalysis.SampleRate * 2];
+        for (int i = 0; i < AcousticAnalysis.SampleRate; i++)
+        {
+            short value = (short)(10000 * Math.Sin(2 * Math.PI * frequency * i / AcousticAnalysis.SampleRate));
+            System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i * 2, 2), value);
+        }
+        return WindowsPronunciationAudio.CreateRecording(pcm);
+    }
+
+    private sealed class FakeReference : IPronunciationReference
+    {
+        public string? LastText { get; private set; }
+        public string? Culture { get; private set; }
+        public int Calls { get; private set; }
+        public bool Fail { get; set; }
+        public bool Defer { get; set; }
+        public TaskCompletionSource<ReferenceSample>? Pending { get; private set; }
+        public Task<ReferenceSample> CreateAsync(string text, string culture, SpeechPreference preference, CancellationToken cancellation)
+        {
+            LastText = text;
+            Culture = culture;
+            Calls++;
+            if (Fail) return Task.FromException<ReferenceSample>(new InvalidOperationException("Test voice not installed"));
+            if (Defer)
+            {
+                Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                return Pending.Task;
+            }
+            return Task.FromResult(new ReferenceSample(MakeTestRecording(190), "Test reference voice", preference.NormalRate));
+        }
+    }
+
+    private static void TestSoundLab(MainForm form, TabControl tabs, FakeAudio audio, FakeReference reference,
+        FakeWhisper whisper, string dataDirectory)
+    {
+        tabs.SelectedIndex = 6;
+        Application.DoEvents();
+        Require(tabs.SelectedTab?.Text == "Sound lab", "Sound lab workspace missing.");
+        var modes = Find<TabControl>(form, "SoundLabModes");
+        modes.SelectedIndex = 0;
+        var group = Find<ComboBox>(form, "SoundLabGroup");
+        var targets = Find<ListBox>(form, "SoundLabTargets");
+        var target = Find<Label>(form, "SoundLabTargetText");
+        var record = Find<Button>(form, "SoundLabRecord");
+        var stop = Find<Button>(form, "SoundLabStop");
+        var compare = Find<Button>(form, "SoundLabCompare");
+        var checkWords = Find<Button>(form, "SoundLabCheckWords");
+        var listen = Find<Button>(form, "SoundLabListenReference");
+        var plot = Find<AcousticPlot>(form, "SoundLabAcousticPlot");
+        var report = Find<TextBox>(form, "SoundLabReport");
+        var transcript = Find<TextBox>(form, "SoundLabTranscript");
+        Require(target.Text == Find<Label>(form, "PhraseText").Text &&
+            record.Enabled && !compare.Enabled && !checkWords.Enabled && whisper.WorkerRunning,
+            "Sound Lab did not follow Learn or retain the worker between speech tabs.");
+        int calls = reference.Calls;
+        listen.PerformClick();
+        PumpUntil(() => record.Enabled && reference.Calls == calls + 1, "Reference did not synthesize/play.");
+        Require(reference.LastText == target.Text && reference.Culture == "zh-CN", "Reference used wrong target or culture.");
+        void Capture()
+        {
+            record.PerformClick();
+            PumpUntil(() => stop.Enabled, "Sound Lab recording did not start.");
+            stop.PerformClick();
+            PumpUntil(() => compare.Enabled, "Sound Lab recording did not finalize.");
+        }
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && plot.LearnerProfile is not null, "Sound comparison did not complete.");
+        Require(plot.LearnerProfile?.MedianPitchHz is > 138 and < 142 &&
+            plot.ReferenceProfile?.MedianPitchHz is > 188 and < 192 && reference.Calls == calls + 1 &&
+            report.Text.Contains("not a fluency score"), "Sound measurements or cached reference are wrong.");
+        checkWords.PerformClick();
+        PumpUntil(() => checkWords.Enabled && transcript.Text.Contains("Whisper Medium"), "Sound Lab recognition did not finish.");
+        Require(transcript.Text.Contains("Expected: " + target.Text) && transcript.Text.Contains("Windows Speech") &&
+            report.Text.Contains("not a fluency score") && whisper.WorkerRunning, "Recognition lost separate acoustic feedback or settings.");
+
+        var groupIndex = group.Items.Cast<object>().ToList().FindIndex(g => g.ToString()!.StartsWith("Mandarin four tones · ma"));
+        Require(groupIndex >= 0, "Mandarin tone drill missing.");
+        group.SelectedIndex = groupIndex;
+        Require(target.Text == "妈" && !compare.Enabled && plot.LearnerProfile is null && transcript.Text.Length == 0,
+            "Switching drill retained a stale recording or plot.");
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && report.Text.Contains("Isolated tone 1 target"), "Isolated tone observation did not arrive.");
+        Require(report.Text.Contains("Observed pitch shape") && report.Text.Contains("not a tone accuracy score") &&
+            reference.LastText == "妈", "Tone coaching inferred a grade or used the wrong reference.");
+        targets.SelectedIndex = 1;
+        reference.Fail = true;
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && report.Text.Contains("Reference unavailable"), "A missing reference prevented learner-only measurements.");
+        Require(plot.LearnerProfile is not null && plot.ReferenceProfile is null, "Missing reference used old comparison.");
+        reference.Fail = false;
+
+        modes.SelectedIndex = 1;
+        Application.DoEvents();
+        var earGroup = Find<ComboBox>(form, "EarTrainingGroup");
+        earGroup.SelectedItem = earGroup.Items.Cast<SoundDrill>().Single(g => g.Id == "zh-ma-tones");
+        var next = Find<Button>(form, "EarTrainingNext");
+        var earListen = Find<Button>(form, "EarTrainingListen");
+        var check = Find<Button>(form, "EarTrainingCheck");
+        var practise = Find<Button>(form, "EarTrainingPractise");
+        var choices = Find<ListBox>(form, "EarTrainingChoices");
+        var feedback = Find<TextBox>(form, "EarTrainingFeedback");
+        var history = Find<Label>(form, "EarTrainingHistory");
+        var prompt = Find<Label>(form, "EarTrainingPrompt");
+        next.PerformClick();
+        Require(choices.Items.Count == 4 && prompt.Text == "Listen. Which sound did you hear?" && feedback.Text.Length == 0 && !check.Enabled,
+            "Ear question missing choices or revealed answer.");
+        choices.SelectedIndex = 0;
+        Require(!check.Enabled, "Ear answer enabled before playback.");
+        reference.Fail = true;
+        earListen.PerformClick();
+        PumpUntil(() => earListen.Enabled, "Missing ear reference did not recover.");
+        Require(!check.Enabled, "Missing reference allowed a listening grade.");
+        reference.Fail = false;
+        earListen.PerformClick();
+        PumpUntil(() => check.Enabled, "Listening did not enable the answer.");
+        var correctText = reference.LastText!;
+        choices.SelectedIndex = choices.Items.Cast<object>().ToList().FindIndex(c => c.ToString()!.StartsWith(correctText + " ·"));
+        Require(choices.SelectedIndex >= 0, "Heard character was not among ear choices.");
+        check.PerformClick();
+        Require(feedback.Text.StartsWith("Correct!") && history.Text.Contains("Listening attempts: 1") && !check.Enabled,
+            "Correct ear response did not save exactly once.");
+        next.PerformClick();
+        earListen.PerformClick();
+        PumpUntil(() => earListen.Enabled && reference.LastText != correctText, "Next due/new question did not change target.");
+        var missedText = reference.LastText!;
+        choices.SelectedIndex = choices.Items.Cast<object>().ToList().FindIndex(c => !c.ToString()!.StartsWith(missedText + " ·"));
+        PumpUntil(() => check.Enabled, "Ear question did not become answerable.");
+        check.PerformClick();
+        Require(feedback.Text.StartsWith("Not quite.") && history.Text.Contains("Listening attempts: 2"), "Wrong ear response not recorded.");
+        var persisted = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("zh-mandarin-beginner");
+        Require(persisted.SoundReviews.TryGetValue("zh-ma-tones", out var entries) &&
+            entries.Values.Sum(e => e.Attempts) == 2 && entries.Values.Sum(e => e.Correct) == 1,
+            "Ear review records were not persisted separately.");
+        practise.PerformClick();
+        Require(modes.SelectedIndex == 0 && target.Text == missedText && !compare.Enabled,
+            "Practise heard sound did not open the correct drill without stale audio.");
+
+        // Leaving a sound operation cancels or rejects stale completions.
+        reference.Defer = true;
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => reference.Pending is not null, "Deferred reference was not requested.");
+        tabs.SelectedIndex = 5;
+        reference.Pending!.TrySetResult(new ReferenceSample(MakeTestRecording(190), "Late voice", 0));
+        tabs.SelectedIndex = 6;
+        PumpUntil(() => record.Enabled, "Leaving Sound Lab while comparing blocked future recording.");
+        Require(plot.LearnerProfile is null && !compare.Enabled && report.Text.Length == 0,
+            "A stale acoustic result leaked into a later visit.");
+        reference.Defer = false;
+        // Confirm French drills are available and do not reuse Mandarin content.
+        tabs.SelectedIndex = 0;
+        var courses = Find<ComboBox>(form, "CoursePicker");
+        courses.SelectedIndex = courses.Items.Cast<Course>().ToList().FindIndex(c => c.Id == "fr-beginner");
+        tabs.SelectedIndex = 6;
+        group.SelectedIndex = group.Items.Cast<object>().ToList().FindIndex(g => g.ToString()!.StartsWith("French i / u / ou · lit"));
+        Require(target.Text == "lit" && targets.Items.Count == 3, "French oral-vowel drills missing after course switch.");
+        Capture();
+        compare.PerformClick();
+        PumpUntil(() => compare.Enabled && report.Text.Contains("F1/F2 estimates"), "French vowel analysis did not complete.");
+        Require(reference.Culture == "fr-FR", "French drill used the Mandarin reference culture.");
     }
 
     private sealed class FakeRecognizer : IPronunciationRecognizer

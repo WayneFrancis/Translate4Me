@@ -36,7 +36,7 @@ internal sealed partial class MainForm
     private readonly CheckBox _pronGpu = new() { Name = "WhisperGpu", Text = "GPU (Vulkan)", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
     private readonly ComboBox _pronGpuDevice = new() { Name = "WhisperGpuDevice", DropDownStyle = ComboBoxStyle.DropDownList, Width = 245, DropDownWidth = 400 };
     private readonly Button _pronDetectGpus = ButtonOf("Detect GPUs");
-    private readonly CheckBox _pronKeepModel = new() { Name = "WhisperKeepLoaded", Text = "Keep loaded outside tab", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
+    private readonly CheckBox _pronKeepModel = new() { Name = "WhisperKeepLoaded", Text = "Keep loaded outside practice", AutoSize = true, Margin = new Padding(3, 10, 3, 0) };
     private readonly Button _pronRelease = ButtonOf("Release model");
     private bool _updatingGpuList;
     private readonly Button _pronDownload = ButtonOf("Download / repair");
@@ -187,7 +187,7 @@ internal sealed partial class MainForm
         if (!_pronShown) return;
         _pronShown = false;
         ClearPronunciationAttempt();
-        if (!CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
+        if (_tabs.SelectedTab != _labTab && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
     }
 
     private void LoadPronunciationPhrase()
@@ -204,7 +204,7 @@ internal sealed partial class MainForm
 
     private void RefreshPronunciationDevices()
     {
-        if (!_pronShown || _pronOperation is not null) return;
+        if (!_pronShown || _pronOperation is not null || _labOperation is not null) return;
         var prior = _pronMic.SelectedItem as Microphone;
         _pronMic.Items.Clear();
         try
@@ -312,7 +312,7 @@ internal sealed partial class MainForm
 
     private void RefreshPronunciationButtons()
     {
-        bool idle = _pronShown && _pronOperation is null;
+        bool idle = _pronShown && _pronOperation is null && _labOperation is null;
         bool hasRecording = _pronRecording is not null;
         _pronRecord.Enabled = idle && _pronMic.SelectedItem is Microphone;
         _pronStop.Enabled = _pronShown && _pronOperation is not null && !_pronStopping;
@@ -395,7 +395,7 @@ internal sealed partial class MainForm
     private async Task RunPronunciationOperation<T>(PronunciationOperation kind, string status,
         Func<CancellationToken, Task<T>> work, Action<T, CancellationToken> apply)
     {
-        if (!_pronShown || _pronOperation is not null) return;
+        if (!_pronShown || _pronOperation is not null || _labOperation is not null) return;
         StopSpeech();
         var version = _pronContextVersion;
         using var cancellation = new CancellationTokenSource();
@@ -432,6 +432,8 @@ internal sealed partial class MainForm
                 _pronStopping = false;
                 if (_pronShown && kind is PronunciationOperation.Download or PronunciationOperation.Recognition or PronunciationOperation.GpuDetection) RefreshRecognizer();
                 RefreshPronunciationButtons();
+                RefreshSoundLabButtons();
+                if (_labShown && _labMic.Items.Count == 0) RefreshLabMics();
             }
         }).ConfigureAwait(false);
     }

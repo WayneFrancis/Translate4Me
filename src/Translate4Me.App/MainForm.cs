@@ -61,10 +61,12 @@ internal sealed partial class MainForm : Form
     private CourseProgress CourseProgress => _progress.ForCourse(_course.Id);
 
     public MainForm(string? dataDirectory = null, IPronunciationAudio? pronunciationAudio = null,
-        IPronunciationRecognizer? pronunciationRecognizer = null, IWhisperRecognition? whisperRecognition = null)
+        IPronunciationRecognizer? pronunciationRecognizer = null, IWhisperRecognition? whisperRecognition = null,
+        IPronunciationReference? pronunciationReference = null)
     {
         _pronAudio = pronunciationAudio ?? new WindowsPronunciationAudio();
         _pronRecognition = pronunciationRecognizer ?? new WindowsPronunciationRecognizer();
+        _labReferenceSource = pronunciationReference ?? new WindowsPronunciationReference();
         _phraseText.Name = "PhraseText";
         _meaning.Name = "PhraseMeaning";
         _tabs.Name = "WorkspaceTabs";
@@ -102,7 +104,7 @@ internal sealed partial class MainForm : Form
         _coursePicker.SelectedIndex = Math.Max(0, resumeCourse);
         BindEvents();
         SwitchCourse();
-        FormClosing += (_, _) => { LeavePronunciation(); _whisperRecognition.Release(); SaveProgress(); };
+        FormClosing += (_, _) => { LeaveSoundLab(); LeavePronunciation(); _whisperRecognition.Release(); SaveProgress(); };
         Disposed += (_, _) => _whisperRecognition.Release();
         FormClosed += (_, _) => _speech.Dispose();
     }
@@ -120,7 +122,7 @@ internal sealed partial class MainForm : Form
         header.Controls.Add(LabelOf("Translate4Me", 20, Color.White, true), 0, 0);
         header.Controls.Add(LabelOf("Language studio  •  Learn, listen and translate", 10, Color.FromArgb(179, 211, 213)), 0, 1);
         root.Controls.Add(header, 0, 0);
-        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab, _pronTab]);
+        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab, _pronTab, _labTab]);
         root.Controls.Add(_tabs, 0, 1);
         _status.Padding = new Padding(18, 0, 0, 0);
         root.Controls.Add(_status, 0, 2);
@@ -131,6 +133,7 @@ internal sealed partial class MainForm : Form
         BuildVoices();
         BuildGuide();
         BuildPronunciation();
+        BuildSoundLab();
     }
 
     private void BuildLearn()
@@ -276,8 +279,10 @@ internal sealed partial class MainForm : Form
         _tabs.SelectedIndexChanged += (_, _) =>
         {
             StopSpeech();
+            if (_tabs.SelectedTab != _pronTab) LeavePronunciation();
+            if (_tabs.SelectedTab != _labTab) LeaveSoundLab();
             if (_tabs.SelectedTab == _pronTab) EnterPronunciation();
-            else LeavePronunciation();
+            if (_tabs.SelectedTab == _labTab) EnterSoundLab();
             if (_tabs.SelectedTab == _practiceTab) UpdatePracticeSummary();
             if (_tabs.SelectedTab == _voiceTab) ShowVoiceSettingsForCourse();
             if (_tabs.SelectedTab == _guideTab) UpdateLessonGuide();

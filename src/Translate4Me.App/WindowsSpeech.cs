@@ -19,7 +19,11 @@ internal sealed class WindowsSpeech : IDisposable
             _synth?.Dispose();
             _synth = null;
         }
-        return Synth.GetInstalledVoices().Where(v => v.Enabled)
+        return DescribeVoices(Synth);
+    }
+
+    internal static IReadOnlyList<VoiceDescriptor> DescribeVoices(SpeechSynthesizer synth) =>
+        synth.GetInstalledVoices().Where(v => v.Enabled)
             .Select(v => new VoiceDescriptor(v.VoiceInfo.Name, v.VoiceInfo.Culture.Name, v.VoiceInfo.Gender switch
             {
                 VoiceGender.Male => SpeakerGender.Male,
@@ -27,7 +31,6 @@ internal sealed class WindowsSpeech : IDisposable
                 VoiceGender.Neutral => SpeakerGender.Neutral,
                 _ => SpeakerGender.Unknown
             })).ToArray();
-    }
 
     public string Play(string text, string culture, bool slow, SpeechPreference preference)
     {

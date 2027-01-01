@@ -199,7 +199,111 @@ try
     throw new Exception("Missing preferred voice silently substituted another voice");
 }
 catch (InvalidOperationException) { }
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences and progress persistence.");
+// Local acoustic analysis is tested on generated (non-speech) signals before
+// applying it to a real microphone. The tests assert measurements, not accent grades.
+static float[] Signal(double seconds, Func<double, double> frequency, double lead = 0, double trail = 0)
+{
+    var data = new float[(int)((lead + seconds + trail) * AcousticAnalysis.SampleRate)];
+    double phase = 0;
+    for (int i = 0; i < data.Length; i++)
+    {
+        double t = i / (double)AcousticAnalysis.SampleRate - lead;
+        if (t < 0 || t >= seconds) continue;
+        phase += 2 * Math.PI * frequency(t / seconds) / AcousticAnalysis.SampleRate;
+        data[i] = (float)(.2 * Math.Sin(phase));
+    }
+    return data;
+}
+var levelPitch = AcousticAnalysis.Analyze(Signal(.8, _ => 150, .25, .3));
+Require(levelPitch.HasActiveAudio && levelPitch.StartSeconds is > .18 and < .31 &&
+    levelPitch.ActiveSeconds is > .72 and < .9 && levelPitch.MedianPitchHz is > 148 and < 152 &&
+    levelPitch.VoicedFraction > .85 && levelPitch.Contour?.Shape == PitchShape.Level,
+    $"Level pitch or energy boundaries incorrect: {levelPitch}");
+var risingPitch = AcousticAnalysis.Analyze(Signal(.85, f => 110 + 100 * f));
+var fallingPitch = AcousticAnalysis.Analyze(Signal(.85, f => 210 - 100 * f));
+var dippingPitch = AcousticAnalysis.Analyze(Signal(.9, f => f < .5 ? 185 - 160 * f : 105 + 150 * (f - .5)));
+Require(risingPitch.Contour?.Shape == PitchShape.Rising && risingPitch.Contour.EarlyToLateSemitones > 3,
+    "Rising pitch contour not measured.");
+Require(fallingPitch.Contour?.Shape == PitchShape.Falling && fallingPitch.Contour.EarlyToLateSemitones < -3,
+    "Falling pitch contour not measured.");
+Require(dippingPitch.Contour?.Shape == PitchShape.Dipping, "Dipping pitch contour not measured.");
+var silent = AcousticAnalysis.Analyze(new float[AcousticAnalysis.SampleRate]);
+Require(!silent.HasActiveAudio && silent.MedianPitchHz is null && silent.Contour is null, "Silence was assigned pitch.");
+var noiseRandom = new Random(2027);
+var noise = AcousticAnalysis.Analyze(Enumerable.Range(0, AcousticAnalysis.SampleRate).Select(_ => (float)(noiseRandom.NextDouble() * .12 - .06)).ToArray());
+Require(noise.MedianPitchHz is null && noise.VoicedFraction < .08 && noise.Contour is null, "Noise got a fabricated pitch contour.");
+var separated = Signal(.4, _ => 130).Concat(new float[AcousticAnalysis.SampleRate / 4]).Concat(Signal(.4, _ => 160)).ToArray();
+var gap = AcousticAnalysis.Analyze(separated);
+Require(gap.Pauses == 1 && gap.LongestPauseSeconds > .16 &&
+    gap.Frames.Any(f => f.PitchHz is null && f.Seconds > .45 && f.Seconds < .6), "Quiet gap was filled or not counted.");
+using (var cancelled = new CancellationTokenSource())
+{
+    cancelled.Cancel();
+    try { AcousticAnalysis.Analyze(Signal(.5, _ => 120), cancellation: cancelled.Token); throw new Exception("Cancelled acoustic analysis ran."); }
+    catch (OperationCanceledException) { }
+}
+// Synthetic voiced resonator with known spectral formants. This is not a
+// human vowel; tolerate estimator resolution, but reject grossly wrong estimates.
+static float[] ResonantSignal()
+{
+    const int rate = AcousticAnalysis.SampleRate;
+    double[] samples = new double[rate];
+    // Repeat glottal-like impulses at 125 Hz, passing through three resonators.
+    for (int i = 0; i < samples.Length; i += 128) samples[i] = 1;
+    foreach (var (frequency, bandwidth) in new[] { (550.0, 85.0), (1650.0, 120.0), (2700.0, 180.0) })
+    {
+        double r = Math.Exp(-Math.PI * bandwidth / rate), a = 2 * r * Math.Cos(2 * Math.PI * frequency / rate), b = -r * r;
+        double y1 = 0, y2 = 0;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            double y = samples[i] + a * y1 + b * y2;
+            samples[i] = y;
+            y2 = y1; y1 = y;
+        }
+    }
+    double max = samples.Max(v => Math.Abs(v));
+    return samples.Select(v => (float)(.3 * v / max)).ToArray();
+}
+var resonant = AcousticAnalysis.Analyze(ResonantSignal(), estimateVowel: true);
+Require(resonant.Vowel is { F1Hz: > 350 and < 800, F2Hz: > 1250 and < 1950 }, $"Synthetic resonances not recovered: {resonant.Vowel}");
+Require(AcousticAnalysis.Analyze(new float[16000], estimateVowel: true).Vowel is null, "Silence assigned formants.");
+
+var drillGroups = SoundDrills.All;
+Require(drillGroups.Count >= 12 && drillGroups.Select(g => g.Id).Distinct().Count() == drillGroups.Count &&
+    drillGroups.All(g => g.Targets.Count >= 2 && g.Targets.Select(t => t.Id).Distinct().Count() == g.Targets.Count &&
+        g.Targets.All(t => !string.IsNullOrWhiteSpace(t.Cue) && !string.IsNullOrWhiteSpace(t.Text))),
+    "Invalid sound drill catalogue.");
+Require(SoundDrills.ForCulture("fr-FR").Count >= 5 && SoundDrills.ForCulture("zh-CN").Count >= 5 &&
+    SoundDrills.ForCulture("en-US").Count == 0, "Sound drill culture filtering incorrect.");
+var tones = SoundDrills.All.Single(g => g.Id == "zh-ma-tones");
+Require(tones.Targets.Select(t => t.Tone).Distinct().Count() == 4, "Mandarin four-tone drill incomplete.");
+var soundProgress = new CourseProgress();
+var soundNow = DateTimeOffset.UtcNow;
+var soundQuestion = SoundPractice.Next(tones, soundProgress, soundNow, true, random: new Random(11))!;
+Require(soundQuestion.Choices.Count == 4 && soundQuestion.Choices.Contains(soundQuestion.Answer), "Sound question choices incomplete.");
+var wrongSound = soundQuestion.Choices.First(c => !soundQuestion.IsCorrect(c));
+var missedSound = SoundPractice.Record(soundProgress, soundQuestion, wrongSound, soundNow);
+Require(missedSound.Correct == 0 && missedSound.DueUtc == soundNow.AddMinutes(10) && soundProgress.Reviews.Count == 0 &&
+    soundProgress.VocabularyReviews.Count == 0 && soundProgress.Completed.Count == 0, "Sound review leaked into course learning history.");
+var nextSound = SoundPractice.Next(tones, soundProgress, soundNow, true, soundQuestion.Answer.Id, new Random(12))!;
+Require(nextSound.Answer.Id != soundQuestion.Answer.Id, "Not-yet-due sound was selected.");
+var correctSound = SoundPractice.Record(soundProgress, nextSound, nextSound.Answer, soundNow);
+Require(correctSound.Correct == 1 && correctSound.Streak == 1 && correctSound.DueUtc == soundNow.AddDays(1), "Sound spacing history incorrect.");
+var savedSound = new LearningProgress();
+savedSound.Courses["zh-mandarin-beginner"] = soundProgress;
+var soundFile = Path.Combine(Path.GetTempPath(), "t4m-sound-" + Guid.NewGuid().ToString("N"), "progress.json");
+try
+{
+    var soundStore = new ProgressStore(soundFile);
+    soundStore.Save(savedSound);
+    var reopened = soundStore.Load().ForCourse("zh-mandarin-beginner");
+    Require(reopened.FindSoundReview(tones.Id, nextSound.Answer.Id) is { Attempts: 1, Correct: 1 } &&
+        reopened.FindSoundReview(tones.Id, soundQuestion.Answer.Id) is { Attempts: 1, Correct: 0 },
+        "Sound listening history failed persistence.");
+}
+finally { Directory.Delete(Path.GetDirectoryName(soundFile)!, true); }
+
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences, acoustic pitch/timing and vowel resonance, sound listening schedules and progress persistence.");
 
 static void Require(bool condition, string message)
 {

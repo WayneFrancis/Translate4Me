@@ -37,6 +37,12 @@ public static class ReviewScheduler
     public static ReviewEntry Record(CourseProgress progress, string lessonId, string phraseId, bool correct, DateTimeOffset now, bool vocabulary = false)
     {
         var entry = progress.GetOrCreateReview(lessonId, phraseId, vocabulary);
+        Apply(entry, correct, now);
+        return entry;
+    }
+
+    internal static void Apply(ReviewEntry entry, bool correct, DateTimeOffset now)
+    {
         now = now.ToUniversalTime();
         entry.Attempts++;
         if (!correct)
@@ -55,7 +61,6 @@ public static class ReviewScheduler
                 entry.DueUtc = now.AddDays(interval);
             }
         }
-        return entry;
     }
 }
 

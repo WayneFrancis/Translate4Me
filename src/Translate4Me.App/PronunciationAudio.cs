@@ -70,10 +70,10 @@ internal sealed class WindowsPronunciationAudio : IPronunciationAudio
     });
 
     // Kept separate from device capture so the WAV can be verified on hardware-free CI.
-    internal static RecordedSpeech CreateRecording(byte[] bytes)
+    internal static RecordedSpeech CreateRecording(byte[] bytes, double minimumSeconds = .25)
     {
-        if (bytes.Length < BytesPerSecond / 4)
-            throw new InvalidOperationException("Recording is too short. Hold the phrase for at least a quarter of a second.");
+        if (bytes.Length < BytesPerSecond * minimumSeconds)
+            throw new InvalidOperationException(minimumSeconds >= .25 ? "Recording is too short. Hold the phrase for at least a quarter of a second." : "Reference audio is too short.");
         if (bytes.Length > MaximumSeconds * BytesPerSecond || bytes.Length % 2 != 0)
             throw new InvalidDataException("Invalid PCM recording length.");
         var duration = TimeSpan.FromSeconds((double)bytes.Length / BytesPerSecond);
