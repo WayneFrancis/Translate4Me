@@ -243,9 +243,8 @@ internal static class Program
                     Find<Button>(restored, "MarkLearned").Text == "Mark learned & next" &&
                     Find<ProgressBar>(restored, "LessonProgress").Value == 0,
                     "Learn tab did not reflect unmarked state after restart.");
-                // This harness pumps DoEvents rather than running Application.Run.
-                // Explicitly install the UI synchronization context for asynchronous test continuations.
-                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+                // Catch any worker-thread accesses; the app must marshal results explicitly
+                // even in this hardware-free DoEvents test harness.
                 Control.CheckForIllegalCrossThreadCalls = true;
                 // Exercise the real tab's UI state transitions without requiring an actual microphone/recognizer on CI.
                 var restoredTabs = Find<TabControl>(restored, "WorkspaceTabs");
@@ -363,7 +362,7 @@ internal static class Program
         public async Task<RecordedSpeech> RecordAsync(int deviceNumber, CancellationToken stop)
         {
             RecordCalls++;
-            try { await Task.Delay(Timeout.InfiniteTimeSpan, stop); }
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, stop).ConfigureAwait(false); }
             catch (OperationCanceledException) { }
             return new(new byte[64], TimeSpan.FromSeconds(1.2), 0.5);
         }

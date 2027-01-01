@@ -232,8 +232,26 @@ internal sealed partial class MainForm
     private bool IsCurrentPronunciation(int version) =>
         _pronShown && version == _pronContextVersion && !IsDisposed && !Disposing;
 
-    private async Task RunPronunciationOperation(PronunciationOperation kind, string status,
-        Func<int, CancellationToken, Task> work)
+    private async Task OnPronunciationUiAsync(Action update)
+    {
+        if (IsDisposed || Disposing || !IsHandleCreated) return;
+        try
+        {
+            if (InvokeRequired)
+                await InvokeAsync(() =>
+                {
+                    if (!IsDisposed && !Disposing) update();
+                }).ConfigureAwait(false);
+            else update();
+        }
+        catch (InvalidOperationException) when (IsDisposed || Disposing || !IsHandleCreated)
+        {
+            // The form may close while the audio/recognizer operation is finishing.
+        }
+    }
+
+    private async Task RunPronunciationOperation<T>(PronunciationOperation kind, string status,
+        Func<CancellationToken, Task<T>> work, Action<T, CancellationToken> apply)
     {
         if (!_pronShown || _pronOperation is not null) return;
         StopSpeech();
@@ -244,22 +262,35 @@ internal sealed partial class MainForm
         _pronStopping = false;
         _pronStatus.Text = status;
         RefreshPronunciationButtons();
-        try { await work(version, cancellation.Token); }
-        catch (OperationCanceledException)
+        T? result = default;
+        Exception? failure = null;
+        bool cancelled = false;
+        try { result = await work(cancellation.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException) { cancelled = true; }
+        catch (Exception ex) { failure = ex; }
+
+        // Device/recognizer tasks deliberately run off the UI thread. Apply the
+        // result, discard stale attempts, and release the buttons as one UI update,
+        // even when there is no captured WinForms synchronization context.
+        await OnPronunciationUiAsync(() =>
         {
-            if (IsCurrentPronunciation(version)) _pronStatus.Text = "Operation cancelled.";
-        }
-        catch (Exception ex)
-        {
-            if (IsCurrentPronunciation(version))
-                _pronStatus.Text = $"{kind} unavailable: {ex.Message}";
-        }
-        finally
-        {
-            _pronOperation = null;
-            _pronStopping = false;
-            if (!IsDisposed && !Disposing) RefreshPronunciationButtons();
-        }
+            try
+            {
+                if (IsCurrentPronunciation(version))
+                {
+                    if (cancelled) _pronStatus.Text = "Operation cancelled.";
+                    else if (failure is not null) _pronStatus.Text = $"{kind} unavailable: {failure.Message}";
+                    else apply(result!, cancellation.Token);
+                }
+            }
+            catch (Exception ex) { _pronStatus.Text = $"{kind} unavailable: {ex.Message}"; }
+            finally
+            {
+                _pronOperation = null;
+                _pronStopping = false;
+                RefreshPronunciationButtons();
+            }
+        }).ConfigureAwait(false);
     }
 
     private Task RecordPronunciation()
@@ -267,10 +298,8 @@ internal sealed partial class MainForm
         if (_pronMic.SelectedItem is not Microphone microphone || _pronOperation is not null) return Task.CompletedTask;
         ClearPronunciationAttempt();
         return RunPronunciationOperation(PronunciationOperation.Recording, "Recording… speak now, then Stop recording (20-second limit).",
-            async (version, stop) =>
+            stop => _pronAudio.RecordAsync(microphone.Number, stop), (sample, _) =>
             {
-                var sample = await _pronAudio.RecordAsync(microphone.Number, stop);
-                if (!IsCurrentPronunciation(version)) return;
                 _pronRecording = sample;
                 var quality = sample.Peak < 0.015 ? " Very quiet; check the microphone and try again." :
                     sample.Peak >= 0.99 ? " Signal reached maximum level; move away from the mic and retry if distorted." : "";
@@ -282,11 +311,11 @@ internal sealed partial class MainForm
     {
         var sample = _pronRecording;
         if (sample is null) return Task.CompletedTask;
-        return RunPronunciationOperation(PronunciationOperation.Playback, "Playing your recording…", async (version, stop) =>
+        return RunPronunciationOperation(PronunciationOperation.Playback, "Playing your recording…", async stop =>
         {
-            await _pronAudio.PlayAsync(sample, stop);
-            if (IsCurrentPronunciation(version)) _pronStatus.Text = stop.IsCancellationRequested ? "Playback stopped." : "Playback finished.";
-        });
+            await _pronAudio.PlayAsync(sample, stop).ConfigureAwait(false);
+            return true;
+        }, (_, stop) => _pronStatus.Text = stop.IsCancellationRequested ? "Playback stopped." : "Playback finished.");
     }
 
     private Task AnalyzePronunciation()
@@ -297,10 +326,13 @@ internal sealed partial class MainForm
         var culture = _course.SpeechCulture;
         _pronResult.Clear();
         return RunPronunciationOperation(PronunciationOperation.Recognition, "Checking recording with local Windows speech recognition…",
-            async (version, stop) =>
+            stop => _pronRecognition.TranscribeAsync(sample, culture, stop), (transcript, stop) =>
             {
-                var transcript = await _pronRecognition.TranscribeAsync(sample, culture, stop);
-                if (!IsCurrentPronunciation(version) || stop.IsCancellationRequested) return;
+                if (stop.IsCancellationRequested)
+                {
+                    _pronStatus.Text = "Recognition cancelled.";
+                    return;
+                }
                 _pronResult.Text = DescribeTranscript(expected, transcript, culture);
                 _pronStatus.Text = "Recognition check complete. This is not a pronunciation score.";
             });
