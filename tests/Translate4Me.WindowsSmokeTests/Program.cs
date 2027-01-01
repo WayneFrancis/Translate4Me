@@ -682,6 +682,18 @@ internal static class Program
         Find<Button>(form, "SoundLabResetVowels").PerformClick();
         Require(vowelMap.Points.Count == 0 && compare.Enabled, "Reset vowel map lost the clip or retained measurements.");
         audio.RecordingFactory = null;
+
+        // A valid alternate from a newly appended course phrase must be accepted
+        // by Sound Lab's text check just as in Pronunciation.
+        tabs.SelectedIndex = 0;
+        Find<ListBox>(form, "LessonList").SelectedIndex = 6;
+        tabs.SelectedIndex = 6;
+        Require(target.Text == "Je voudrais un billet pour Paris.", "Sound Lab did not follow the new travel lesson.");
+        whisper.RecognizedText = "Je voudrais un ticket pour Paris.";
+        Capture();
+        checkWords.PerformClick();
+        PumpUntil(() => checkWords.Enabled && transcript.Text.Contains("Recognized: Je voudrais un ticket pour Paris."), "Alternate transcript did not arrive.");
+        Require(transcript.Text.Contains("Recognized text matches an accepted phrase"), "Sound Lab rejected an authored accepted alternate.");
     }
 
     private sealed class FakeRecognizer : IPronunciationRecognizer
@@ -714,6 +726,7 @@ internal static class Program
         public Task<IReadOnlyList<WhisperGpuDevice>> DetectGpusAsync(CancellationToken cancellation) =>
             Task.FromResult<IReadOnlyList<WhisperGpuDevice>>([new(0, "Test GPU A"), new(1, "Test GPU B")]);
         public bool Fail { get; set; }
+        public string RecognizedText { get; set; } = "您好";
         public string? Culture { get; private set; }
         public RecognitionPreferences? ReceivedSettings { get; private set; }
         public RecordedSpeech? LastRecording { get; private set; }
@@ -732,7 +745,7 @@ internal static class Program
             var reused = WorkerRunning;
             WorkerRunning = !Fail;
             return Fail ? Task.FromException<SpeechTranscript>(new InvalidOperationException("GPU error")) :
-                Task.FromResult(new SpeechTranscript("您好", 0, reused ? "test Vulkan · Model: reused" : "test Vulkan · Model: loaded"));
+                Task.FromResult(new SpeechTranscript(RecognizedText, 0, reused ? "test Vulkan · Model: reused" : "test Vulkan · Model: loaded"));
         }
     }
 

@@ -497,7 +497,11 @@ internal sealed partial class MainForm
         if (!LabIdle || target is null || sample is null) return Task.CompletedTask;
         var settings = _progress.Recognition.Validated();
         var culture = _course.SpeechCulture;
-        var expected = new Phrase(target.Id, target.Text, target.Meaning, target.Cue);
+        // A current Learn phrase may have authored valid alternate answers;
+        // retain them instead of treating the Sound Lab display target as the
+        // complete list of acceptable responses.
+        var expected = (_labGroup.SelectedItem as LabGroup)?.Drill is null
+            ? Phrase : new Phrase(target.Id, target.Text, target.Meaning, target.Cue);
         _labTranscript.Clear();
         _labResultsTabs.SelectedTab = _labWordsPage;
         return RunLabOperation(LabOperation.Words, $"Checking words with {settings.Engine} (settings from Pronunciation)…", async stop =>
