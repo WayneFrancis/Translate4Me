@@ -77,7 +77,7 @@ internal sealed partial class MainForm
     private sealed record ComparisonResult(AcousticProfile Learner, ReferenceSample? Reference, AcousticProfile? ReferenceProfile, string? ReferenceIssue);
 
     private SoundTarget? LabTarget => _labTargets.SelectedItem as SoundTarget;
-    private bool LabIdle => _labShown && _labOperation is null && _pronOperation is null;
+    private bool LabIdle => _labShown && !SpeechOperationActive;
 
     private void BuildSoundLab()
     {
@@ -197,7 +197,7 @@ internal sealed partial class MainForm
         _labMic.SelectedIndexChanged += (_, _) => RefreshSoundLabButtons();
         _labRefresh.Click += (_, _) => RefreshLabMics();
         _labReferenceListen.Click += async (_, _) => await ListenLabReference();
-        _labRecord.Click += async (_, _) => await RecordLab();
+        _labRecord.Click += async (_, _) => await ToggleLabRecording();
         _labStop.Click += (_, _) => StopLabOperation();
         _labPlay.Click += async (_, _) => await PlayLabRecording();
         _labCompare.Click += async (_, _) => await CompareLabSounds();
@@ -276,7 +276,7 @@ internal sealed partial class MainForm
         _labVowels.Reset(null);
         ClearLabAudio();
         ResetEarQuestion();
-        if (_tabs.SelectedTab != _pronTab && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
+        if (!InSpeechWorkspace && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
         RefreshSoundLabButtons();
     }
 
@@ -311,7 +311,7 @@ internal sealed partial class MainForm
 
     private void RefreshLabMics()
     {
-        if (!_labShown || _labOperation is not null || _pronOperation is not null) return;
+        if (!_labShown || SpeechOperationActive) return;
         var previous = _labMic.SelectedItem as Microphone;
         _labMic.Items.Clear();
         try
@@ -360,10 +360,12 @@ internal sealed partial class MainForm
         _labGroup.Enabled = _labTargets.Enabled = _labMic.Enabled = _labRefresh.Enabled = coach;
         _labReferenceListen.Enabled = coach && LabTarget is not null;
         _labResetVowels.Enabled = coach && _labVowelPlot.Points.Count > 0;
-        _labRecord.Enabled = coach && LabTarget is not null && _labMic.SelectedItem is Microphone;
+        bool recording = _labShown && _labModes.SelectedTab == _labCoachPage && _labOperation is not null && _labKind == LabOperation.Record;
+        UpdateRecordingToggle(_labRecord, recording, _labStopping, coach && LabTarget is not null && _labMic.SelectedItem is Microphone);
         _labPlay.Enabled = _labCompare.Enabled = _labDiscard.Enabled = _labCheckWords.Enabled = coach && _labRecording is not null;
-        _labStop.Enabled = _labShown && _labOperation is not null && _labKind != LabOperation.EarListen && !_labStopping;
-        _labStop.Text = _labKind == LabOperation.Record && _labOperation is not null ? "Stop recording" : "Cancel";
+        _labStop.Visible = _labShown && _labOperation is not null && _labKind is not (LabOperation.EarListen or LabOperation.Record);
+        _labStop.Enabled = _labStop.Visible && !_labStopping;
+        _labStop.Text = "Cancel";
         _earGroup.Enabled = _earDue.Enabled = ear;
         _earNext.Enabled = ear && _earGroup.SelectedItem is SoundDrill;
         _earNext.Text = _earQuestion is null ? "Start / next" : _earAnswered ? "Next question" : "Skip / next";
@@ -402,6 +404,17 @@ internal sealed partial class MainForm
         });
     }
 
+    private Task ToggleLabRecording()
+    {
+        if (!_labRecord.Enabled) return Task.CompletedTask;
+        if (_labOperation is not null && _labKind == LabOperation.Record)
+        {
+            StopLabOperation();
+            return Task.CompletedTask;
+        }
+        return RecordLab();
+    }
+
     private Task RecordLab()
     {
         if (!LabIdle || _labMic.SelectedItem is not Microphone mic || LabTarget is null) return Task.CompletedTask;
@@ -410,7 +423,7 @@ internal sealed partial class MainForm
         UpdateVowelMap();
         _labTranscript.Clear();
         _labPlot.ShowProfiles(null, null);
-        return RunLabOperation(LabOperation.Record, "Recording… say the target, then Stop recording (20-second limit).",
+        return RunLabOperation(LabOperation.Record, "Recording… say the target, then press Stop or Ctrl+R (20-second limit).",
             stop => _pronAudio.RecordAsync(mic.Number, stop), (clip, _) =>
             {
                 _labRecording = clip;
@@ -658,11 +671,7 @@ internal sealed partial class MainForm
             {
                 _labOperation = null;
                 _labStopping = false;
-                RefreshSoundLabButtons();
-                RefreshPronunciationButtons();
-                // If capture in the other workspace prevented enumeration on entry, recover now.
-                if (_labShown && _labMic.Items.Count == 0) RefreshLabMics();
-                if (_pronShown && _pronMic.Items.Count == 0) RefreshPronunciationDevices();
+                RefreshSpeechWorkspaces();
             }
         }).ConfigureAwait(false);
     }

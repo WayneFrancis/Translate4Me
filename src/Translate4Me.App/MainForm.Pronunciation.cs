@@ -159,7 +159,7 @@ internal sealed partial class MainForm
         _pronStopReference.Click += (_, _) => { StopSpeech(); _pronStatus.Text = "Reference stopped."; };
         _pronPrevious.Click += (_, _) => { MovePhrase(-1); LoadPronunciationPhrase(); };
         _pronNext.Click += (_, _) => { MovePhrase(1); LoadPronunciationPhrase(); };
-        _pronRecord.Click += async (_, _) => await RecordPronunciation();
+        _pronRecord.Click += async (_, _) => await TogglePronunciationRecording();
         _pronStop.Click += (_, _) => StopPronunciationOperation();
         _pronReplay.Click += async (_, _) => await ReplayPronunciation();
         _pronAnalyze.Click += async (_, _) => await AnalyzePronunciation();
@@ -187,7 +187,7 @@ internal sealed partial class MainForm
         if (!_pronShown) return;
         _pronShown = false;
         ClearPronunciationAttempt();
-        if (_tabs.SelectedTab != _labTab && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
+        if (!InSpeechWorkspace && !CurrentRecognition.KeepWhisperLoaded) _whisperRecognition.Release();
     }
 
     private void LoadPronunciationPhrase()
@@ -204,7 +204,7 @@ internal sealed partial class MainForm
 
     private void RefreshPronunciationDevices()
     {
-        if (!_pronShown || _pronOperation is not null || _labOperation is not null) return;
+        if (!_pronShown || SpeechOperationActive) return;
         var prior = _pronMic.SelectedItem as Microphone;
         _pronMic.Items.Clear();
         try
@@ -312,13 +312,14 @@ internal sealed partial class MainForm
 
     private void RefreshPronunciationButtons()
     {
-        bool idle = _pronShown && _pronOperation is null && _labOperation is null;
+        bool idle = _pronShown && !SpeechOperationActive;
         bool hasRecording = _pronRecording is not null;
-        _pronRecord.Enabled = idle && _pronMic.SelectedItem is Microphone;
-        _pronStop.Enabled = _pronShown && _pronOperation is not null && !_pronStopping;
+        bool recording = _pronShown && _pronOperation is not null && _pronOperationKind == PronunciationOperation.Recording;
+        UpdateRecordingToggle(_pronRecord, recording, _pronStopping, idle && _pronMic.SelectedItem is Microphone);
+        _pronStop.Visible = _pronShown && _pronOperation is not null && !recording;
+        _pronStop.Enabled = _pronStop.Visible && !_pronStopping;
         _pronStop.Text = _pronOperation is null ? "Stop" : _pronOperationKind switch
         {
-            PronunciationOperation.Recording => "Stop recording",
             PronunciationOperation.Playback => "Stop playback",
             PronunciationOperation.Download => "Cancel download",
             PronunciationOperation.GpuDetection => "Cancel detection",
@@ -395,7 +396,7 @@ internal sealed partial class MainForm
     private async Task RunPronunciationOperation<T>(PronunciationOperation kind, string status,
         Func<CancellationToken, Task<T>> work, Action<T, CancellationToken> apply)
     {
-        if (!_pronShown || _pronOperation is not null || _labOperation is not null) return;
+        if (!_pronShown || SpeechOperationActive) return;
         StopSpeech();
         var version = _pronContextVersion;
         using var cancellation = new CancellationTokenSource();
@@ -431,18 +432,27 @@ internal sealed partial class MainForm
                 _pronOperation = null;
                 _pronStopping = false;
                 if (_pronShown && kind is PronunciationOperation.Download or PronunciationOperation.Recognition or PronunciationOperation.GpuDetection) RefreshRecognizer();
-                RefreshPronunciationButtons();
-                RefreshSoundLabButtons();
-                if (_labShown && _labMic.Items.Count == 0) RefreshLabMics();
+                RefreshSpeechWorkspaces();
             }
         }).ConfigureAwait(false);
+    }
+
+    private Task TogglePronunciationRecording()
+    {
+        if (!_pronRecord.Enabled) return Task.CompletedTask;
+        if (_pronOperation is not null && _pronOperationKind == PronunciationOperation.Recording)
+        {
+            StopPronunciationOperation();
+            return Task.CompletedTask;
+        }
+        return RecordPronunciation();
     }
 
     private Task RecordPronunciation()
     {
         if (_pronMic.SelectedItem is not Microphone microphone || _pronOperation is not null) return Task.CompletedTask;
         ClearPronunciationAttempt();
-        return RunPronunciationOperation(PronunciationOperation.Recording, "Recording… speak now, then Stop recording (20-second limit).",
+        return RunPronunciationOperation(PronunciationOperation.Recording, "Recording… speak now, then press Stop or Ctrl+R (20-second limit).",
             stop => _pronAudio.RecordAsync(microphone.Number, stop), (sample, _) =>
             {
                 _pronRecording = sample;

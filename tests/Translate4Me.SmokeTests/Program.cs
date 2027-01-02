@@ -76,8 +76,45 @@ try
 
     migrated.Recognition = new RecognitionPreferences { Engine = RecognitionEngine.Compare, Model = WhisperModel.Small, GpuDevice = 1, KeepWhisperLoaded = true };
     migrated.SpeechPreferences["fr-FR"] = new SpeechPreference { Mode = VoiceMode.Random, NormalRate = 1, SlowRate = -5 };
+    // Scripted conversation scores only first-try confirmed replies; reveals and
+    // retries can advance but never alter the learned/review state.
+    foreach (var course in courses)
+    {
+        var scenarios = DialogueCatalog.ForCulture(course.SpeechCulture);
+        Require(scenarios.Count == 3 && scenarios.Select(d => d.Id).Distinct().Count() == scenarios.Count,
+            "Dialogue catalog missing or duplicate scenario IDs.");
+        foreach (var scenario in scenarios)
+        {
+            Require(scenario.Turns.Count == 4 && scenario.Turns.All(t => !string.IsNullOrWhiteSpace(t.Partner) &&
+                !string.IsNullOrWhiteSpace(t.PartnerMeaning) && !string.IsNullOrWhiteSpace(t.Reply.Note) &&
+                !string.IsNullOrWhiteSpace(t.Reply.Meaning)), "Incomplete dialogue.");
+            var session = new DialogueSession(scenario, course.SpeechCulture);
+            Require(!session.Advance() && !session.Submit(" "), "Empty reply resolved a dialogue turn.");
+            Require(session.Submit(session.Current!.Reply.AcceptedAnswers?.FirstOrDefault() ?? session.Current.Reply.Text),
+                "Authored dialogue reply not accepted.");
+            Require(!session.Submit(session.Current!.Reply.Text) && session.FirstTryCorrect == 1 && session.Advance(),
+                "Double submit changed score or first advance failed.");
+            session.Reveal();
+            Require(session.Advance(), "Reveal did not enable advance.");
+            Require(!session.Submit("invalid answer") && session.Submit(session.Current!.Reply.Text) && session.Advance(),
+                "Retry did not resolve turn.");
+            Require(session.Submit(session.Current!.Reply.Text) && session.Advance() && session.Completed &&
+                session.FirstTryCorrect == 2 && !session.Advance(), "Dialogue completion/score incorrect.");
+            var history = new ConversationHistory();
+            history.Record(session, now);
+            Require(history.IsValid() && history.Sessions == 1 && history.LastCorrect == 2 && history.BestTotal == 4,
+                "Dialogue history incorrect.");
+            migrated.ForCourse(course.Id).Conversations[scenario.Id] = history;
+        }
+    }
+    Require(legacy.IsComplete(firstLesson.Id, firstPhrase.Id) && legacy.FindReview(firstLesson.Id, firstPhrase.Id) is not null,
+        "Dialogue changed existing study state.");
     store.Save(migrated);
     var migratedAgain = store.Load();
+    Require(migratedAgain.ForCourse(french.Id).Conversations["meeting"].LastCorrect == 2 &&
+        migratedAgain.ForCourse("zh-mandarin-beginner").Conversations["coffee"].Sessions == 1,
+        "Dialogue history failed persistence.");
+
     Require(migratedAgain.Recognition is { Engine: RecognitionEngine.Compare, Model: WhisperModel.Small, GpuDevice: 1, KeepWhisperLoaded: true },
         "Recognition preferences were not persisted");
     Require(migratedAgain.ForSpeech("fr-FR").Mode == VoiceMode.Random && migratedAgain.ForSpeech("fr-FR").SlowRate == -5,
@@ -323,7 +360,7 @@ try
 }
 finally { Directory.Delete(Path.GetDirectoryName(soundFile)!, true); }
 
-Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences, acoustic pitch/timing, vowel resonance and independent contrast trials, sound listening schedules and progress persistence.");
+Console.WriteLine($"PASS: {courses.Count} courses, {courses.Sum(c => c.Lessons.Count)} lessons, {courses.Sum(c => c.Lessons.Sum(l => l.Phrases.Count))} phrases; answer checking, URL generation, legacy migration, spaced review, written translations, flashcards, grammar content, assessment history, voice selection, completion undo, transcript alignment, recognition preferences, acoustic pitch/timing, vowel resonance and independent contrast trials, sound listening schedules, scripted dialogues and separate first-try conversation history, and progress persistence.");
 
 static void Require(bool condition, string message)
 {

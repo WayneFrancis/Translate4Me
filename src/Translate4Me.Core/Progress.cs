@@ -34,6 +34,7 @@ public sealed class CourseProgress
         if (!items.TryGetValue(targetId, out var entry)) items[targetId] = entry = new();
         return entry;
     }
+    public Dictionary<string, ConversationHistory> Conversations { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, AssessmentHistory> Assessments { get; set; } = new(StringComparer.Ordinal);
     public ReviewEntry? FindReview(string lessonId, string phraseId, bool vocabulary = false) =>
         (vocabulary ? VocabularyReviews : Reviews).TryGetValue(lessonId, out var entries) &&
@@ -70,7 +71,8 @@ public sealed class ProgressStore(string path)
             ?? throw new InvalidDataException("Progress file is empty.");
         if (progress.Courses is null || progress.SpeechPreferences is null ||
             progress.Courses.Values.Any(c => c is null || c.Completed is null || c.Reviews is null ||
-                c.VocabularyReviews is null || c.SoundReviews is null || c.Assessments is null ||
+                c.VocabularyReviews is null || c.SoundReviews is null || c.Assessments is null || c.Conversations is null ||
+                c.Conversations.Values.Any(h => h is null || !h.IsValid()) ||
                 c.Completed.Values.Any(v => v is null) || InvalidReviews(c.Reviews) || InvalidReviews(c.VocabularyReviews) || InvalidReviews(c.SoundReviews) ||
                 c.Assessments.Values.Any(h => h is null || !h.IsValid())) ||
             progress.SpeechPreferences.Values.Any(p => p is null))

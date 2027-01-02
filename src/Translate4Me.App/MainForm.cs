@@ -104,7 +104,7 @@ internal sealed partial class MainForm : Form
         _coursePicker.SelectedIndex = Math.Max(0, resumeCourse);
         BindEvents();
         SwitchCourse();
-        FormClosing += (_, _) => { LeaveSoundLab(); LeavePronunciation(); _whisperRecognition.Release(); SaveProgress(); };
+        FormClosing += (_, _) => { LeaveConversation(); LeaveSoundLab(); LeavePronunciation(); _whisperRecognition.Release(); SaveProgress(); };
         Disposed += (_, _) => _whisperRecognition.Release();
         FormClosed += (_, _) => _speech.Dispose();
     }
@@ -122,7 +122,7 @@ internal sealed partial class MainForm : Form
         header.Controls.Add(LabelOf("Translate4Me", 20, Color.White, true), 0, 0);
         header.Controls.Add(LabelOf("Language studio  •  Learn, listen and translate", 10, Color.FromArgb(179, 211, 213)), 0, 1);
         root.Controls.Add(header, 0, 0);
-        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab, _pronTab, _labTab]);
+        _tabs.TabPages.AddRange([_learnTab, _translateTab, _practiceTab, _voiceTab, _guideTab, _pronTab, _labTab, _dialogueTab]);
         root.Controls.Add(_tabs, 0, 1);
         _status.Padding = new Padding(18, 0, 0, 0);
         root.Controls.Add(_status, 0, 2);
@@ -134,6 +134,7 @@ internal sealed partial class MainForm : Form
         BuildGuide();
         BuildPronunciation();
         BuildSoundLab();
+        BuildConversation();
     }
 
     private void BuildLearn()
@@ -279,10 +280,12 @@ internal sealed partial class MainForm : Form
         _tabs.SelectedIndexChanged += (_, _) =>
         {
             StopSpeech();
+            if (_tabs.SelectedTab != _dialogueTab) LeaveConversation();
             if (_tabs.SelectedTab != _pronTab) LeavePronunciation();
             if (_tabs.SelectedTab != _labTab) LeaveSoundLab();
             if (_tabs.SelectedTab == _pronTab) EnterPronunciation();
             if (_tabs.SelectedTab == _labTab) EnterSoundLab();
+            if (_tabs.SelectedTab == _dialogueTab) EnterConversation();
             if (_tabs.SelectedTab == _practiceTab) UpdatePracticeSummary();
             if (_tabs.SelectedTab == _voiceTab) ShowVoiceSettingsForCourse();
             if (_tabs.SelectedTab == _guideTab) UpdateLessonGuide();
@@ -533,6 +536,42 @@ internal sealed partial class MainForm : Form
     private static Label LabelOf(string text, float size, Color color, bool bold = false) =>
         new() { Text = text, Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular),
             ForeColor = color, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Margin = Padding.Empty };
+    // The same toggle and shortcut work in every microphone workspace. Ignore
+    // auto-repeat so holding Ctrl+R cannot immediately stop a new recording.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.R))
+        {
+            bool repeated = (msg.LParam.ToInt64() & (1L << 30)) != 0;
+            if (HandleRecordShortcut(repeated)) return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    internal bool HandleRecordShortcut(bool repeated)
+    {
+        Button? button = _tabs.SelectedTab == _pronTab ? _pronRecord :
+            _tabs.SelectedTab == _labTab && _labModes.SelectedTab == _labCoachPage ? _labRecord :
+            _tabs.SelectedTab == _dialogueTab ? _dialogueRecord : null;
+        if (button is null) return false;
+        if (!repeated && button.Enabled && button.Visible) button.PerformClick();
+        return true;
+    }
+
+    private static void UpdateRecordingToggle(Button button, bool recording, bool finishing, bool canStart)
+    {
+        button.Text = recording
+            ? finishing ? "Finishing…" : "■ Stop (Ctrl+R)"
+            : "● Record (Ctrl+R)";
+        button.AccessibleName = recording ? finishing ? "Finishing recording" : "Stop recording, Control R" : "Start recording, Control R";
+        // Keep the control in the same position when its label changes.
+        button.MinimumSize = new Size(
+            TextRenderer.MeasureText("● Record (Ctrl+R)", button.Font).Width + button.Padding.Horizontal + 12, 0);
+        button.BackColor = recording ? Color.FromArgb(166, 49, 49) : Accent;
+        button.FlatAppearance.BorderColor = button.BackColor;
+        button.Enabled = recording ? !finishing : canStart;
+    }
+
     private static Button ButtonOf(string text, bool primary = false, EventHandler? handler = null)
     {
         var button = new Button { Text = text, Height = 37, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,

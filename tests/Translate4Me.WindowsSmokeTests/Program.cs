@@ -290,10 +290,12 @@ internal static class Program
                     "Pronunciation opened an input device automatically or offered actions without a clip.");
                 record.PerformClick();
                 Application.DoEvents();
-                Require(fakeAudio.RecordCalls == 1 && stop.Enabled && !replay.Enabled && !record.Enabled,
+                Require(fakeAudio.RecordCalls == 1 && !stop.Visible && !replay.Enabled && record.Enabled && record.Text.Contains("Stop"),
                     "Recording state incorrect.");
-                stop.PerformClick();
-                PumpUntil(() => replay.Enabled && analyze.Enabled, "Recording did not finalize.");
+                Require(restored.HandleRecordShortcut(true) && fakeAudio.RecordCalls == 1 && record.Text.Contains("Stop"),
+                    "Held Ctrl+R stopped capture unexpectedly.");
+                Require(restored.HandleRecordShortcut(false), "Recording shortcut was not handled.");
+                PumpUntil(() => replay.Enabled && analyze.Enabled && record.Text.Contains("Record"), "Recording did not finalize.");
                 Require(status.Text.Contains("Recorded"), "Recording status not shown.");
                 replay.PerformClick();
                 PumpUntil(() => replay.Enabled, "Replay did not complete.");
@@ -307,9 +309,9 @@ internal static class Program
                 Application.DoEvents();
                 Require(Find<Label>(restored, "PronunciationPhrase").Text == "您好" && !replay.Enabled && !analyze.Enabled &&
                     resultText.Text.Length == 0 && fakeAudio.RecordCalls == 1, "Prior clip leaked to a different phrase.");
+                Require(restored.HandleRecordShortcut(false), "Ctrl+R did not start second recording.");
+                PumpUntil(() => record.Enabled && record.Text.Contains("Stop") && fakeAudio.RecordCalls == 2, "Second recording did not start.");
                 record.PerformClick();
-                PumpUntil(() => stop.Enabled && fakeAudio.RecordCalls == 2, "Second recording did not start.");
-                stop.PerformClick();
                 PumpUntil(() => replay.Enabled && analyze.Enabled, "Second recording did not finalize.");
                 Application.DoEvents();
                 fakeRecognizer.Defer = true;
@@ -332,15 +334,16 @@ internal static class Program
                     "Stale recognition or audio leaked after leaving the tab.");
                 record.PerformClick();
                 restoredTabs.SelectedIndex = 0;
+                Require(!restored.HandleRecordShortcut(false), "Ctrl+R recorded in Learn.");
                 restoredTabs.SelectedIndex = 5;
-                PumpUntil(() => record.Enabled, "Leaving while recording did not stop capture.");
+                PumpUntil(() => record.Enabled && record.Text.Contains("Record"), "Leaving while recording did not stop capture.");
                 Require(!replay.Enabled && !analyze.Enabled, "Abandoned recording survived navigation.");
                 fakeRecognizer.Available = false;
                 restoredTabs.SelectedIndex = 0;
                 restoredTabs.SelectedIndex = 5;
                 record.PerformClick();
-                PumpUntil(() => stop.Enabled, "Recording without a recognizer did not start.");
-                stop.PerformClick();
+                PumpUntil(() => record.Enabled && record.Text.Contains("Stop"), "Recording without a recognizer did not start.");
+                record.PerformClick();
                 PumpUntil(() => replay.Enabled && discard.Enabled, "Record/replay failed without a recognizer.");
                 Application.DoEvents();
                 Require(!analyze.Enabled && Find<Label>(restored, "PronunciationRecognizer").Text.Contains("No recognizer"),
@@ -421,8 +424,8 @@ internal static class Program
                 Require(!fakeWhisper.WorkerRunning, "Default tab exit did not release worker.");
                 restoredTabs.SelectedIndex = 5;
                 record.PerformClick();
-                PumpUntil(() => stop.Enabled, "Recording after releasing worker failed.");
-                stop.PerformClick();
+                PumpUntil(() => record.Enabled && record.Text.Contains("Stop"), "Recording after releasing worker failed.");
+                record.PerformClick();
                 PumpUntil(() => analyze.Enabled, "Recording after releasing worker did not finalize.");
                 analyze.PerformClick();
                 PumpUntil(() => releaseModel.Enabled, "Worker did not load after returning to tab.");
@@ -433,11 +436,12 @@ internal static class Program
                     afterSpeech.Assessments["greetings"].Attempts == saved.Assessments["greetings"].Attempts,
                     "Pronunciation practice modified learned state or review/assessment records.");
                 TestSoundLab(restored, restoredTabs, fakeAudio, fakeReference, fakeWhisper, dataDirectory);
+                TestConversation(restored, restoredTabs, fakeAudio, fakeRecognizer, fakeWhisper, dataDirectory);
                 restored.Close();
                 Require(!fakeWhisper.WorkerRunning, "Closing the app retained the worker despite keep-loaded option.");
             }
 
-            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, persistent Whisper worker, model management, GPU selection and dual-engine recognition, Sound Lab acoustic comparison, spoken drills, ear training and separate sound review history, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
+            Console.WriteLine("PASS: WinForms startup, language choices, course navigation, completion undo, pronunciation capture, persistent Whisper worker, model management, GPU selection and dual-engine recognition, Sound Lab acoustic comparison, spoken drills, ear training and separate sound review history, record toggle and Ctrl+R, conversation transcription/confirmation and session history, listening, writing, flashcards, grammar guide, scored assessment, due review, voice preference persistence, and resume.");
             return 0;
         }
         catch (Exception error)
@@ -567,8 +571,8 @@ internal static class Program
         void Capture()
         {
             record.PerformClick();
-            PumpUntil(() => stop.Enabled, "Sound Lab recording did not start.");
-            stop.PerformClick();
+            PumpUntil(() => record.Enabled && record.Text.Contains("Stop") && !stop.Visible, "Sound Lab recording did not start.");
+            Require(form.HandleRecordShortcut(false), "Sound Lab shortcut did not stop recording.");
             PumpUntil(() => compare.Enabled, "Sound Lab recording did not finalize.");
         }
         Capture();
@@ -602,6 +606,7 @@ internal static class Program
 
         modes.SelectedIndex = 1;
         Application.DoEvents();
+        Require(!form.HandleRecordShortcut(false), "Ctrl+R recorded in Ear training.");
         var earGroup = Find<ComboBox>(form, "EarTrainingGroup");
         earGroup.SelectedItem = earGroup.Items.Cast<SoundDrill>().Single(g => g.Id == "zh-ma-tones");
         var next = Find<Button>(form, "EarTrainingNext");
@@ -694,6 +699,101 @@ internal static class Program
         checkWords.PerformClick();
         PumpUntil(() => checkWords.Enabled && transcript.Text.Contains("Recognized: Je voudrais un ticket pour Paris."), "Alternate transcript did not arrive.");
         Require(transcript.Text.Contains("Recognized text matches an accepted phrase"), "Sound Lab rejected an authored accepted alternate.");
+    }
+
+    private static void TestConversation(MainForm form, TabControl tabs, FakeAudio audio, FakeRecognizer recognizer,
+        FakeWhisper whisper, string dataDirectory)
+    {
+        tabs.SelectedIndex = 7;
+        Application.DoEvents();
+        Require(tabs.SelectedTab?.Text == "Conversation" && whisper.WorkerRunning, "Conversation tab missing or worker unnecessarily released.");
+        var scenario = Find<ComboBox>(form, "ConversationScenario");
+        var start = Find<Button>(form, "ConversationStart");
+        var record = Find<Button>(form, "ConversationRecord");
+        var cancel = Find<Button>(form, "ConversationCancel");
+        var recognize = Find<Button>(form, "ConversationRecognize");
+        var transcripts = Find<ComboBox>(form, "ConversationTranscripts");
+        var use = Find<Button>(form, "ConversationUseTranscript");
+        var partner = Find<Label>(form, "ConversationPartner");
+        var meaning = Find<Label>(form, "ConversationMeaning");
+        var reply = Find<TextBox>(form, "ConversationReply");
+        var check = Find<Button>(form, "ConversationCheck");
+        var next = Find<Button>(form, "ConversationNext");
+        var reveal = Find<Button>(form, "ConversationReveal");
+        var history = Find<Label>(form, "ConversationHistory");
+        var feedback = Find<TextBox>(form, "ConversationFeedback");
+        Require(scenario.Items.Count == 3 && !record.Enabled && !check.Enabled, "Conversation recorded without starting a scene.");
+        scenario.SelectedIndex = 1;
+        start.PerformClick();
+        var cafe = (DialogueScenario)scenario.SelectedItem!;
+        Require(partner.Text == cafe.Turns[0].Partner && meaning.Text.Length == 0 && record.Enabled && !next.Enabled,
+            "Conversation did not open the first turn.");
+        Find<Button>(form, "ConversationShowMeaning").PerformClick();
+        Require(meaning.Text == cafe.Turns[0].PartnerMeaning, "Partner meaning not revealed.");
+        int before = audio.RecordCalls;
+        Require(form.HandleRecordShortcut(false), "Conversation shortcut not handled.");
+        PumpUntil(() => audio.RecordCalls == before + 1 && record.Text.Contains("Stop") && !cancel.Visible, "Conversation recording did not start.");
+        Require(form.HandleRecordShortcut(true) && record.Text.Contains("Stop"), "Repeated shortcut stopped conversation capture.");
+        record.PerformClick();
+        PumpUntil(() => recognize.Enabled && record.Text.Contains("Record"), "Conversation capture did not finalize.");
+        whisper.RecognizedText = cafe.Turns[0].Reply.Text;
+        recognize.PerformClick();
+        PumpUntil(() => transcripts.Items.Count == 2 && use.Enabled, "Both configured engines did not expose transcripts.");
+        Require(reply.Text.Length == 0 && !check.Enabled && !next.Enabled && ReferenceEquals(recognizer.LastRecording, whisper.LastRecording),
+            "Transcript was automatically graded or engines got different clips.");
+        transcripts.SelectedIndex = 1;
+        use.PerformClick();
+        Require(reply.Text == cafe.Turns[0].Reply.Text && check.Enabled && !next.Enabled, "Transcript did not enter editable reply.");
+        check.PerformClick();
+        Require(next.Enabled && !check.Enabled && feedback.Text.Contains("Accepted reply"), "Confirmed reply did not resolve turn.");
+        next.PerformClick();
+        Require(transcripts.Items.Count == 0 && !recognize.Enabled && reply.Text.Length == 0 && partner.Text == cafe.Turns[1].Partner,
+            "Recording/transcript survived next turn.");
+        reveal.PerformClick();
+        Require(next.Enabled && feedback.Text.Contains(cafe.Turns[1].Reply.Text), "Example was not shown.");
+        next.PerformClick();
+        reply.Text = "wrong!";
+        check.PerformClick();
+        Require(!next.Enabled && feedback.Text.Contains("may still be valid"), "Unexpected reply accepted or treated as impossible natural language.");
+        reply.Text = cafe.Turns[2].Reply.Text;
+        check.PerformClick();
+        next.PerformClick();
+        reply.Text = cafe.Turns[3].Reply.Text;
+        check.PerformClick();
+        next.PerformClick();
+        Require(partner.Text.StartsWith("2 of 4") && !record.Enabled && !next.Enabled && history.Text.Contains("Sessions: 1"),
+            "Conversation score or final state incorrect.");
+        var saved = new ProgressStore(Path.Combine(dataDirectory, "progress.json")).Load().ForCourse("fr-beginner");
+        Require(saved.Conversations["coffee"] is { Sessions: 1, LastCorrect: 2, LastTotal: 4 }, "Conversation history did not persist.");
+
+        // Leave during deferred recognition; completion must not be applied to a new session.
+        start.PerformClick();
+        record.PerformClick();
+        record.PerformClick();
+        PumpUntil(() => recognize.Enabled, "New recording failed.");
+        int previous = recognizer.TranscribeCalls;
+        recognizer.Defer = true;
+        recognize.PerformClick();
+        PumpUntil(() => recognizer.TranscribeCalls > previous && cancel.Enabled && !record.Enabled, "Deferred transcript did not start.");
+        Require(form.HandleRecordShortcut(false) && !record.Enabled, "Ctrl+R interfered with transcription.");
+        tabs.SelectedIndex = 5;
+        recognizer.Pending!.TrySetResult(new SpeechTranscript("late transcript", 0));
+        tabs.SelectedIndex = 7;
+        PumpUntil(() => start.Enabled, "Speech workspaces did not recover after cancellation.");
+        Require(reply.Text.Length == 0 && transcripts.Items.Count == 0 && !recognize.Enabled && !next.Enabled,
+            "Abandoned transcript or conversation reply leaked.");
+        recognizer.Defer = false;
+        scenario.SelectedIndex = 1;
+        Require(history.Text.Contains("Sessions: 1"), "Incomplete conversation was counted or history lost.");
+        tabs.SelectedIndex = 0;
+        var courses = Find<ComboBox>(form, "CoursePicker");
+        courses.SelectedIndex = courses.Items.Cast<Course>().ToList().FindIndex(c => c.Id == "zh-mandarin-beginner");
+        tabs.SelectedIndex = 7;
+        start.PerformClick();
+        Require(partner.Text == "你好！你好吗？" && history.Text.Contains("No completed sessions"), "Course switch leaked dialogue content/history.");
+        reply.Text = "我很好，谢谢。你呢？";
+        check.PerformClick();
+        Require(next.Enabled && feedback.Text.Contains("Accepted reply"), "Mandarin reply failed.");
     }
 
     private sealed class FakeRecognizer : IPronunciationRecognizer

@@ -65,7 +65,7 @@ dotnet run --project tests/Translate4Me.WindowsSmokeTests -c Release --no-build
 
 If startup fails, the error dialog includes the location of `startup-error.log` with the exception and stack trace.
 
-Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses a separate data directory there. No account or microphone access is used. Only text sent via the explicit Google actions is passed to the Google site. Its privacy terms apply; do not enter sensitive text. Google Translate page behavior is outside this app's control. The app does not scrape the page, execute Google-page scripts, call undocumented translation or audio endpoints, or bypass rate limits.
+Progress is stored in `%LOCALAPPDATA%\Translate4Me\progress.json`; WebView2 uses a separate data directory there. No account is required. Microphone access is explicit and only used during recording. Only text sent via the explicit Google actions is passed to the Google site. Its privacy terms apply; do not enter sensitive text. Google Translate page behavior is outside this app's control. The app does not scrape the page, execute Google-page scripts, call undocumented translation or audio endpoints, or bypass rate limits.
 
 ## Planned phases
 
@@ -78,7 +78,7 @@ See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for acceptance checks and sco
 
 ## Phase 3A — Pronunciation practice
 
-Open **Pronunciation** after selecting a phrase in Learn. Listen/Slow use your existing Windows voice preference. Choose a microphone, select Record, speak, then Stop recording (automatic 20-second maximum). Play recording compares your voice by ear with the reference; Check what I said runs offline Windows dictation when an exact-culture desktop recognizer is installed. Discard deletes the in-memory clip; changing phrase, leaving Pronunciation or closing the app also drops it and stops/cancels active operations. Audio is not written to the progress file, saved as recordings or uploaded by this feature. Recording does not need a recognizer or API key.
+Open **Pronunciation** after selecting a phrase in Learn. Listen/Slow use your existing Windows voice preference. Choose a microphone, select Record (Ctrl+R), speak, then press the same button or Ctrl+R to stop (automatic 20-second maximum). Play recording compares your voice by ear with the reference; Check what I said runs offline Windows dictation when an exact-culture desktop recognizer is installed. Discard deletes the in-memory clip; changing phrase, leaving Pronunciation or closing the app also drops it and stops/cancels active operations. Audio is not written to the progress file, saved as recordings or uploaded by this feature. Recording does not need a recognizer or API key.
 
 Speech recognition is distinct from text-to-speech. If the language's recognizer is missing, on Windows 11 use Settings → Time & language → Language & region → the language's options and install Speech recognition if offered. The app uses desktop SAPI recognizers; even an installed Windows language capability may not expose a compatible desktop dictation engine. **Refresh devices** rechecks both microphone and recognizer availability. For example, from an elevated PowerShell window:
 
@@ -128,3 +128,12 @@ In an oral-vowel drill (French lit/lu/loup, si/su/sous, or Mandarin lù/lǜ), re
 ## Phase 5A — More beginner lessons
 
 Both courses now include ten lessons each. Four new practical units—Travel and transport, Shopping and clothes, Daily routines and plans, and Clarification and learning—add 64 phrases, 48 vocabulary items and 16 grammar explanations across both languages. Existing phrases, progress IDs and settings are unchanged.
+
+
+## Phase 5B — Recording toggle and guided conversations
+
+In **Pronunciation**, **Sound lab → Sound coaching**, and **Conversation**, press **Record (Ctrl+R)** to start capture, then press the same button (now red and labelled **Stop**) or Ctrl+R again to finish. Holding the shortcut does not toggle repeatedly. The clip remains available for playback and analysis; a 20-second maximum still applies. Playback, recognition, downloads and other long-running operations retain their own cancellation controls. Ctrl+R never starts a microphone in another workspace or in Ear training.
+
+**Conversation** provides three scripted four-turn role-plays in each beginner course: Meet someone, At a café, Find the station. Select a scenario and Start / restart. Listen to the partner (normal or slow Windows voice), optionally show the English meaning, then follow the reply goal. Type a response, or record and transcribe it with the recognition configuration saved in Pronunciation. Compare mode exposes each engine's transcript separately; select **Use transcript**, edit if necessary, and **Check reply**. No transcription is graded automatically. If a reply does not match, retry or Show example, listen to it, then advance. A natural but unlisted reply may be valid; this is a guided exact-variant exercise, not an AI chatbot or accent assessment.
+
+Finish the scene to save its first-try confirmed reply count, latest/best result and completion count. Retries and revealed answers do not earn a first-try point. History is per course and scenario, independent of learned markers, scheduled reviews and assessments. Leaving the tab abandons the unfinished dialogue and discards audio and transcripts. The same local Whisper worker can remain warm when moving directly among the three speech workspaces; it is released outside them unless the existing Keep loaded option is enabled. No new models or services are required for conversation practice.
